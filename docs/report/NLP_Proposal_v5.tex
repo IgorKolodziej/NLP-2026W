@@ -1,0 +1,335 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{acl2015}
+\usepackage{times}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\title{Clickbait Without the Click:\\Linguistic Cues under Temporal Shift\\Project Report for NLP Course, Winter 2026/27}
+\author{Igor Ko{\l}odziej, Hubert Kowalski, Adam Kaniasty, Mateusz Iwaniuk\\
+Warsaw University of Technology\\Supervisor: Anna Wr{\'o}blewska\\
+{\normalfont\footnotesize Template: Anna Wr{\'o}blewska (Warsaw University of Technology), adapted from the ACL 2015 conference formatting template}}
+\date{}
+\newcommand{\mF}{macro-$F_1$}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We ask whether twelve linguistic cues improve binary clickbait detection in English social-media teasers beyond a linear classifier using frozen sentence embeddings. We compare the same MiniLM vectors with and without the cues on chronological splits of the public Webis-Clickbait-17 release, after auditing teaser and article overlap. Three expanding-origin windows and a grouped-random diagnostic test how the cue effect varies across evaluation conditions. Family ablations and paired errors help explain the results. We also evaluate Jeff-Qwen3.5 in zero-shot, few-shot, and adapter-tuned settings on the same task. A separate experiment tests whether teaser--lead relations add predictive value when all context models receive the same text. The study delivers reproducible splits, models, and an analysis of the settings in which the cues help or fail.
+\end{abstract}
+
+\section{Introduction}
+
+The task is to predict the released binary clickbait label (\texttt{truthClass}) from the English social-media teaser (\texttt{postText}). Cue-based and embedding-based approaches both perform well in some settings, but published studies differ in their inputs, label definitions, and evaluation splits. Our question is whether a fixed cue set improves prediction on later posts when the learned representation, classifier family, and training protocol are held constant.
+
+\paragraph{H1. Incremental cue value.}
+Adding twelve cues to frozen MiniLM vectors improves \mF{} on the designated April 2017 test. The primary estimate is the paired difference C minus B on the same posts. April was scored in the earlier pilot with the original cues. B and C are fitted on December--February and selected on March.
+
+\paragraph{H2. Consistency across time.}
+The estimated C-minus-B difference is positive in all three eligible chronological windows. We report the size and uncertainty of each difference and compare them with the grouped-random results.
+
+\paragraph{RQ3. Cue families.}
+Which families contribute conditional gains, and how do their frequencies and error patterns vary by month? We analyze this question through leave-one-family-out comparisons and stratified errors.
+
+\paragraph{H4. Article-lead relations.}
+On identical complete-case rows, relation cues improve \mF{} beyond a context-aware model that already includes the twelve teaser cues. This is a secondary comparison.
+
+Table~\ref{tab:sota} relates these questions to published evidence. In Table~4 of \newcite{michaluk2026}, the embedding-only system uses 3,072 coordinates and the hybrid uses 1,000. Our B and C models use the same 384 coordinates. The contribution is the matched comparison under chronological evaluation, accompanied by an overlap audit and an analysis of the conditions under which the cues help.
+
+\section{Related work}
+
+\newcite{potthast2016} compare lexical, stylistic, and metadata cues in publisher tweets. \newcite{biyani2016} use headline and article informality features in news streams. \newcite{chakraborty2016} introduce the balanced headline corpus used by \newcite{anand2017}, whose recurrent model combines word and character representations. These studies motivate a lexical baseline and a distinction between headlines and social-media teasers. \newcite{wei2017} treat ambiguity and misleadingness as separate tasks and use article consistency for the latter.
+
+\newcite{potthast2018} document annotator disagreement in Webis-17. The associated challenge \cite{potthast2018challenge} evaluates clickbait strength. Its winning entry \cite{zhou2017} uses self-attention, and \newcite{indurthi2020} improve strength prediction with transformer representations. \newcite{yi2022} use teaser and article context and derive labels from mean ratings. \newcite{wu2020} show how to combine title style with title--body relations. \newcite{roclico2023} evaluate Romanian articles with publisher-disjoint partitions, and \newcite{andelic2025} compare fine-tuning and prompting on Croatian headlines. These results motivate recording text fields, label definitions, and grouping alongside scores.
+
+Sentence-BERT and MiniLM motivate compact sentence representations \cite{reimers2019sbert,wang2020minilm}. Hybrid clickbait detectors use handcrafted features alongside embeddings \cite{michaluk2026,kuntur2026}. \newcite{sogaard2021} show how random splitting can obscure generalization difficulty, and \newcite{rottger2021} distinguish changes in social-media language from changes in downstream performance. We evaluate calibration separately from thresholded performance, following work on neural model calibration and distribution shift \cite{guo2017calibration,desai2020}.
+
+\begin{table*}[!t]
+\centering
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{2.55cm}
+    >{\raggedright\arraybackslash}p{3.15cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{2.90cm}@{}}
+\toprule
+Study & Method and input & Dataset and evaluation partition & Reported outcome\\
+\midrule
+\newcite{potthast2016} & Random forest, teaser features & Webis-16 (2,992), random 2:1 train/test, test & ROC AUC 0.79\\
+\newcite{biyani2016} & Boosted trees, title, body, and web address & Yahoo news, 3,000 train and 1,073 test, test & $F_1$ 0.749 weighted, 0.603 positive\\
+\newcite{anand2017} & Bidirectional recurrent model, headlines & Balanced headline corpus (15,000), ten-fold cross-validation & $F_1$ 0.9819, averaging unspecified\\
+\newcite{wei2017} & Support vector models, sequence rules and co-training & Chinese ambiguity and misleadingness datasets, random 3:1 train/test, test & $F_1$ 0.753 ambiguity, 0.724 misleadingness, averaging unspecified\\
+\newcite{potthast2018} & Five-annotator corpus study & Webis-17 full corpus (38,517), agreement over annotated rows & Fleiss $\kappa$ 0.21 four-level, 0.36 binary\\
+\newcite{zhou2017} & Self-attentive recurrent model, posts & Clickbait Challenge 2017, official test (18,979) & MSE 0.033, $F_1$ 0.683 positive\\
+\newcite{indurthi2020} & RoBERTa and boosted regression, posts & Clickbait Challenge 2017, official test & MSE 0.0242, $F_1$ 0.7408 positive\\
+\newcite{yi2022} & Contrastive variational model, post and article & Webis-derived, 17,588/2,000/17,554 train/validation/test, mean-rating labels, test & \mF{} 0.694\\
+\newcite{roclico2023} & Contrastive Romanian BERT, article & RoCliCo, 6,806 train and 1,507 publisher-disjoint test, test & \mF{} 0.9199\\
+\newcite{wu2020} & Style-aware attention, title and body & Clickbait Challenge, 2,495 released development items used as test, mean rating $>0.5$ & $F_1$ 0.733 positive\\
+\newcite{andelic2025} & Fine-tuned BERTi{\'c}, headlines & Croatian CLIC (2,907), 80/10/10 train/validation/test, test & $F_1$ 0.776, averaging unspecified\\
+\newcite{michaluk2026} & Embeddings and cues with XGBoost, titles & Mixed sources, balanced 40,000, stratified 80/10/10 train/validation/test, test & $F_1$ 0.864 and 0.909, averaging unspecified\\
+\newcite{reimers2019sbert} & Sentence-BERT, frozen transfer & SentEval classification tasks, ten-fold cross-validation & Mean accuracy 87.41\%\\
+\newcite{wang2020minilm} & Compact encoder, transfer & Stanford Question Answering Dataset 2.0 and Stanford Sentiment Treebank (binary), development & $F_1$ 72.4\%, accuracy 91.0\%, respectively\\
+\newcite{guo2017calibration} & Temperature scaling, tree-structured recurrent model & Stanford Sentiment Treebank (binary), held-out test & ECE 6.63\% before, 1.84\% after\\
+\newcite{sogaard2021} & Split design in text classification & Multiple language-processing benchmarks & Methodological evidence\\
+\newcite{rottger2021} & Temporal BERT adaptation & Social-media classification across years & Methodological evidence\\
+\newcite{desai2020} & Transformer calibration & Three language-processing tasks, in and out of domain & Methodological evidence\\
+\bottomrule
+\end{tabularx}
+}
+\caption{Published results under each study's input, target, and evaluation partition. Positive $F_1$ scores refer to the clickbait class. ROC AUC is area under the receiver operating characteristic curve, MSE is mean squared error, and ECE is expected calibration error. Scores use different tasks and protocols.}
+\label{tab:sota}
+\end{table*}
+
+\section{Data and provenance}
+
+\paragraph{Webis-Clickbait-17 (READY).}
+The public labelled archive \texttt{clickbait17-train-170630.zip} contains 19,538 posts from December 2016 through April 2017, of which 4,761 (24.37\%) are positive. We join \texttt{instances.jsonl} with \texttt{truth.jsonl} by post identifier after checking identifier uniqueness and coverage. The release contains time stamps, teasers, and article fields. Publisher identifiers and original article URLs are unavailable in this archive, so we use the time-held-out fallback. The separate 18,979-post challenge test is \textbf{RESTRICTED} through TIRA and excluded from this study \cite{potthast2018,potthast2018challenge}.
+
+The target is the released \texttt{truthClass}. Across all 19,538 public labels it agrees with a majority of the five ratings after mapping 0 and $1/3$ to negative and $2/3$ and 1 to positive. This is equivalent to \texttt{truthMedian} $\geq 0.5$ in the release. The annotation paper describes a separate four-level summary. We retain the ratings and \texttt{truthMean} for error analysis.
+
+The pilot removes 54 empty teasers, 411 repeated teasers, and 391 repeated normalized titles, keeping the earliest occurrence at each deduplication stage. The exclusion ledger accounts for all removals. The pilot retains 18,682 posts, with 4,448 positives (23.81\%). Table~\ref{tab:months} shows the monthly distribution. Exact normalized title is a conservative article proxy. The overlap audit in Section~\ref{sec:leakage} can change the final eligible counts.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Month & Posts & Clickbait & Positive \%\\
+\midrule
+Dec 2016 & 3,832 & 1,012 & 26.4\\
+Jan 2017 & 3,848 & 884 & 23.0\\
+Feb 2017 & 3,504 & 814 & 23.2\\
+Mar 2017 & 3,918 & 908 & 23.2\\
+Apr 2017 & 3,580 & 830 & 23.2\\
+\midrule
+Total & 18,682 & 4,448 & 23.8\\
+\bottomrule
+\end{tabular}
+\caption{Monthly counts and class balance in the public Webis-17 pilot after exact teaser and title filtering.}
+\label{tab:months}
+\end{table}
+
+\paragraph{Webis-Clickbait-16 (READY for descriptive comparison).}
+The public archive \texttt{corpus-webis-clickbait-16.zip}, version 1, was retrieved on 28 November 2026. It contains 2,992 tweets from 20 publisher accounts and 767 positives (25.6\%). The tweets were collected in June 2015. The released label is the majority of three binary votes obtained by grouping the two higher ratings as clickbait. We join tweet text and \texttt{majority.csv} by identifier and record the archive checksum. The descriptive comparison covers class balance, teaser length, and duplicates. External scoring uses frozen main-window A/B/C only after checking text and label compatibility and excluding overlap with the public Webis-17 release \cite{potthast2016}.
+
+\paragraph{Optional later corpus.}
+YTClickbait21K version 2 (\texttt{Final\_data.csv}) contains 21,238 video records with 9,653 positives and upload dates spanning 2012 to March 2026. We may test frozen teaser models on titles uploaded after April 2017, after checking language and overlap. This evaluates cross-platform transfer under different annotation conditions. We record the date filter and resulting class balance \cite{islam2026}.
+
+\section{Models}
+
+Figure~\ref{fig:pipeline} shows the primary comparison. All three models receive the same cleaned teaser and use class-balanced, L2-regularized logistic regression (LR).
+
+\begin{description}[leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item[A] Word 1--2-gram and character 3--5-gram term frequency--inverse document frequency (TF--IDF). Both use sublinear term frequency and a minimum document frequency of two.
+\item[B] Frozen, unit-normalized 384-dimensional \texttt{all-MiniLM-L6-v2} vectors.
+\item[C] B's exact cached vectors concatenated with twelve scalar cues from Appendix~\ref{app:cues}. Standardize those twelve columns using the training mean and standard deviation. The embedding coordinates are identical to B.
+\end{description}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Latex,node distance=3mm,
+ block/.style={draw,rounded corners=1.5pt,align=center,inner sep=2pt,font=\scriptsize,text width=6.5cm},
+ narrow/.style={draw,rounded corners=1.5pt,align=center,inner sep=2pt,font=\scriptsize,text width=1.98cm}]
+\node[block] (d) {Webis-17: ID join $\rightarrow$ exclusion ledger $\rightarrow$ duplicate/article audit $\rightarrow$ recorded time/group split manifests};
+\node[block,below=of d] (p) {Identical \texttt{postText}; train-only fitting and cached embeddings};
+\node[narrow,below=6mm of p,xshift=-2.27cm] (a) {A: TF--IDF\\+ LR};
+\node[narrow,below=6mm of p] (b) {B: MiniLM\\+ LR};
+\node[narrow,below=6mm of p,xshift=2.27cm] (c) {C: same MiniLM\\+ 12 cues + LR};
+\node[block,below=7mm of b] (e) {Paired held-out scores, data shift, ablations, errors and cost};
+\draw[->] (d)--(p);
+\draw[->] (p.south)--++(0,-1.5mm)-|(a.north);
+\draw[->] (p.south)--(b.north);
+\draw[->] (p.south)--++(0,-1.5mm)-|(c.north);
+\draw[->] (a.south)|-(e.west);
+\draw[->] (b.south)--(e.north);
+\draw[->] (c.south)|-(e.east);
+\end{tikzpicture}
+\caption{Primary teaser-only models. A, B and C use identical partitions and training-only fitting. C adds twelve cues to B's frozen MiniLM vectors. LR is logistic regression.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Cue specification.}
+The four families cover referential withholding, audience involvement, affective and narrative framing, and specificity and presentation. Prior teaser and hybrid studies motivate the cue types \cite{potthast2016,michaluk2026,kuntur2026}. Appendix~\ref{app:cues} records the team-defined matching rules and token lists. The numbered-payoff cue targets explicit list promises. The affective family uses surprise words and narrative frames, so grammatical superlatives remain outside this cue set. We archive the rule file and its checksum before further scoring and record the sources and data consulted when choosing the token lists.
+
+\paragraph{Fine-tuned encoder comparator.}
+We fine-tune DistilBERT with a binary head on the same main-window teasers and identifiers. Use AdamW with weight decay 0.01 and weighted cross-entropy, with weights $N/(2n_c)$ for class $c$. Set the limit to 128 wordpieces including special tokens, batch size to 16, and seed to 42. Train for three epochs at each constant learning rate, $2\times10^{-5}$ and $5\times10^{-5}$. Select the checkpoint by March \mF{}, breaking ties by earlier epoch and then lower learning rate. Evaluate the selected checkpoint on April using the highest-scoring class. We record truncation counts. Appendix~\ref{app:settings} pins both encoder checkpoints.
+
+\subsection{Jeff decision-model comparison}
+\label{sec:jeff}
+
+The required Jeff-Qwen3.5 comparison (\url{https://github.com/firelex/jeff}) evaluates three variants on the same main-window teasers and test identifiers as A/B/C. The \emph{zero-shot} variant uses fixed instructions and the two class descriptions. The \emph{few-shot} variant adds a fixed, class-balanced set of demonstrations selected from the training partition. The \emph{low-rank adaptation} (LoRA) variant trains a task adapter on that partition and selects its checkpoint by validation \mF{}. For additional chronological windows, select demonstrations and train a separate adapter using the training partition of each window. Identify the evaluated windows for each variant.
+
+All three variants use the same class descriptions and option order. Use Jeff's native decision scores for the two answer codes and assign the higher-scoring class. Before scoring the test set, record the base model and runtime revisions, prompts, demonstration identifiers, adapter settings, and the mapping from answer scores to class probabilities. Report test \mF{}, per-class measures, and measured compute for each variant. This comparison evaluates decision-model approaches on teaser text. The primary paired C-minus-B comparison tests the incremental value of the linguistic cues.
+
+\subsection{Matched article-lead comparison}
+Intersect each partition with the rows that have a usable teaser, article title, and lead. Define the lead as the first 96 whitespace-delimited words from the ordered nonempty article paragraphs, a fixed budget for opening context. Appendix~\ref{app:context} specifies the common clipping rule. All four systems receive those same retained text fields. $A_{\mathrm{ctx}}$ uses TF--IDF, $B_{\mathrm{ctx}}$ uses frozen MiniLM, $C_{\mathrm{ctx}}$ adds twelve teaser cues, and $D_{\mathrm{ctx}}$ adds three relations between teaser and lead. Compare $C_{\mathrm{ctx}}-B_{\mathrm{ctx}}$ for teaser cues and $D_{\mathrm{ctx}}-C_{\mathrm{ctx}}$ for relation cues. Fit and tune teaser-only controls on the same complete-case training and validation rows and score them on the same test rows. Report coverage and class balance by partition.
+
+\section{Evaluation protocol}
+
+\subsection{Overlap controls}
+\label{sec:leakage}
+
+Normalize case and whitespace for overlap keys while preserving case in the model inputs. Check shared identifiers and hashes of teasers, titles, and available article body text across every partition boundary and between corpora. Also check teasers with web addresses removed across corpora. Exact matches in normalized model input count as teaser overlap. For approximate matches, use character five-gram Jaccard similarity over teasers, titles, and bodies. A matching article identifier where available, an exact body match, or substantial shared text in the archived bodies corroborates a near match. Similar titles about the same event alone are insufficient. Review candidates around the proposed thresholds using December and January development data and freeze the thresholds and review policy before screening later months. Log uncertain pairs and exclude confirmed cross-boundary repeats from the later partition. Keep the earliest chronological occurrence, breaking timestamp ties by post identifier. Apply the same identity criteria across corpora, excluding external overlaps while holding Webis-17 training fixed.
+
+\subsection{Partitioning and model selection}
+
+Table~\ref{tab:splits} gives the three expanding-origin windows. Use calendar months in Coordinated Universal Time (UTC). The test month must retain at least 1,000 rows after the audit. An ineligible window is dropped and its size and exclusion reason are reported.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+Window & Training & Validation & Test\\
+\midrule
+W1 & Dec 2016: 3,832 (26.4\%) & Jan 2017: 3,848 (23.0\%) & Feb 2017: 3,504 (23.2\%)\\
+W2 & Dec--Jan: 7,680 (24.7\%) & Feb 2017: 3,504 (23.2\%) & Mar 2017: 3,918 (23.2\%)\\
+W3 (main) & Dec--Feb: 11,184 (24.2\%) & Mar 2017: 3,918 (23.2\%) & Apr 2017: 3,580 (23.2\%)\\
+\bottomrule
+\end{tabular}
+\caption{Chronological Webis-17 pilot partitions after exact filtering. Each cell shows the date range, number of posts, and positive rate. The final overlap audit can change the counts.}
+\label{tab:splits}
+\end{table*}
+
+For the random diagnostic, use seeds 42, 43, and 44 on the exact-cleaned pool. Group by normalized title, using a namespaced post identifier for missing titles, and merge groups linked by confirmed duplicate pairs. Assign entire groups to partitions, using each group's majority label for stratification with ties assigned to class 0. Target the final main window's train/validation/test proportions and report achieved class balance, sizes, and group counts.
+
+Fit vocabulary, inverse document frequency, feature scalers, and LR on the training partition. Weigh each class $c$ by $N/(2n_c)$, where $n_c$ counts its training rows. Use seed 42 and the \texttt{lbfgs} solver with at most 1,000 iterations. For A/B/C, context variants, and ablations, select the inverse regularization strength from
+\[
+C_{\mathrm{LR}} \in \{0.01, 0.1, 1, 10, 100\}
+\]
+by each window's validation \mF{}, favoring the smallest value on ties. Refit on training rows only. Predict clickbait when the class-weighted LR score returned by \texttt{predict\_proba} exceeds 0.5. Report any unconverged fit and apply any solver changes uniformly before scoring. Freeze model selection and preprocessing for the held-out tests.
+
+\subsection{Measures and interpretation}
+
+The primary outcome is the mean of the two class-specific $F_1$ scores. This gives both classes equal weight at roughly 24\% clickbait prevalence. Report the paired C-minus-B \mF{} for each window and its 95\% percentile interval from 2,000 paired bootstrap draws (seed 42). Use confirmed article or duplicate groups as resampling units, with individual posts treated as singleton groups. In each draw, score both frozen models on the same resampled rows. Summarize temporal windows individually and report spread across the three random seeds separately. Compare the mean random-split C-minus-B effect with W3 as a diagnostic across protocols and test populations.
+
+Report positive-class precision, recall, and $F_1$, predicted-positive rates, confusion matrices, and average precision alongside test prevalence. Average precision measures ranking while the fixed decision rule determines the hard predictions. Report Brier score and reliability diagrams with ten equal-width bins and bin counts. Class weights can shift the estimated probabilities. Any supplementary recalibration is fitted on unweighted validation examples and evaluated separately from the primary classification comparison.
+
+Compare monthly label prevalence, whitespace-token length, word frequencies over a fixed December vocabulary, and cue frequencies. Changes in text can occur with stable prevalence. Expanding training windows differ in both size and composition. The comparisons describe performance under a chronological protocol with both factors present. For an optional recency diagnostic, sample December and February with seed 42, taking as many rows from each class in each month as the smaller of the two class counts permits. Use the same March validation and April test for both.
+
+Retrain and tune C after removing each family of three cues. Interpret the change relative to full C as conditional on the remaining features. The phrase \emph{turned out} occurs in two families, for example. If resources permit, add one family at a time to B on W3 as a complementary analysis. The strength of A at the checkpoint motivates an optional main-window comparison of A against A with the same train-standardized cues to test their value with lexical inputs.
+
+Report counts and error rates for posts with a 3--2 annotation split and for posts with 4--1 or 5--0 agreement after binarization. Manually categorize at least 20 misclassified posts, sampling B errors corrected by C, errors introduced by C, and shared errors. Summarize each category's size and implications. Cue coefficient signs across the regularization grid describe fitted models conditional on the other features.
+
+\section{Deliverables and work plan}
+
+The first deliverable is a documented dataset with an exclusion ledger, overlap audit, and immutable split manifests. The second is a reproducible evaluation of A/B/C across the chronological and grouped-random splits, with family ablations, the matched context study, DistilBERT, and all three Jeff variants (Section~\ref{sec:jeff}). The third is an analysis of paired effects, calibration, errors, and compute cost, with an updated report and presentation. Table~\ref{tab:roles} assigns workstream ownership and Table~\ref{tab:weekly} gives the weekly targets. Igor leads the Jeff experiments and Mateusz reviews the protocol and results.
+
+The Phase 2 proof of concept covers the main chronological A/B/C window. The remaining windows and the matched context analysis follow the finalized audit. The implementation uses Python, scikit-learn, Sentence Transformers, and PyTorch with a locked environment. We measure training and inference wall time, feature extraction, encoder generation, and peak host memory separately, and record hardware, software versions, seeds, revisions, and run commands. Appendix~\ref{app:settings} records the shared model settings.
+
+If the overlap audit leaves a window ineligible, report the remaining windows and narrow the temporal claim. If external compatibility checks fail, report the descriptive comparison and reasons for omitting external scores. Null or mixed cue effects remain reportable. Additional recency, feature, lead-length, and YouTube checks depend on resources.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Accountability: one primary owner per deliverable, named reviewer.}\label{tab:roles}
+\begin{tabularx}{\columnwidth}{@{}p{1.35cm}p{1.16cm}X@{}}\toprule
+Owner & Reviewer & Concrete deliverable\\\midrule
+Adam & Igor & Join/clean scripts; provenance and Webis-16 audit\\
+Hubert & Adam & TF--IDF, 12-cue extractor, family ablations\\
+Igor & Mateusz & MiniLM cache; B/C models and training protocol\\
+Mateusz & Hubert & Split checks, uncertainty, calibration and 20 errors\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}p{1.5cm}X p{1.10cm}@{}}\toprule
+Period & Concrete output & Owner\\\midrule
+4--18 Nov & Phase-1 source/feedback audit; PoC + first cue specification & Igor\\
+19--25 Nov & Monthly EDA, 391-row reconciliation and article audit & Adam\\
+26 Nov--2 Dec & Three-system proof of concept and Phase 2 report & Hubert\\
+3--9 Dec & Duplicate-check thresholds, final split manifests & Adam\\
+10--16 Dec & Temporal and grouped-random runs, main-window DistilBERT & Igor\\
+17--23 Dec & Family ablations, calibration, error analysis & Mateusz\\
+24--30 Dec & Matched context models and Jeff comparisons & Igor\\
+31 Dec--6 Jan & Independent reproduction and report checks & Hubert\\
+7--13 Jan & Final paper, source, video and question session & Igor\\\bottomrule
+\end{tabularx}
+\caption{Weekly plan. Dates indicate targets and owners are accountable for delivery.}
+\label{tab:weekly}
+\end{table}
+
+\FloatBarrier
+
+\section{Data statement and limitations}
+
+Webis-17 (\url{https://doi.org/10.5281/zenodo.5530410}), Webis-16 (\url{https://doi.org/10.5281/zenodo.3251557}), and the optional YouTube release are distributed under Creative Commons Attribution 4.0. The posts may contain names, handles, or links. We retain corpus attribution, limit handling to the released fields, and publish identifiers, split assignments, opaque group keys, and checksums in the manifests.
+
+The five-month sample and earlier scoring of April limit evidence of temporal generalization. Unobserved publisher and topic changes can contribute to performance differences. Without reliable publisher identifiers, per-publisher $F_1$ is unavailable. Pretraining exposure to the corpus is unknown. The matched context experiment covers available titles and article leads. A lead may omit material disclosed later in an article, and the relation features measure similarity or entity coverage. Subjective and differing annotation policies limit comparisons between datasets.
+
+\textbf{AI assistance and contributions.} AI assistants (GPT 6.1 by OpenAI and Perplexity) were used for literature discovery, initial synthesis of prior work, and language verification/copyediting of the final document draft. 
+
+\bibliographystyle{acl}
+\bibliography{references}
+
+\appendix
+
+\section{Twelve linguistic cues}
+\label{app:cues}
+
+Apply Unicode Normalization Form KC (NFKC), normalize apostrophes and collapse whitespace. Lowercased tokens are contiguous ASCII letters with optional internal apostrophes or contiguous digits. Define $n$ as the token count and $m$ as the character count after normalization, each with a minimum of 1. The function $r(S)$ counts tokens in $S$ and divides by $n$. Use whole-token matching and no stemming. Empty inputs yield twelve zeros.
+
+\paragraph{I. Referential withholding (1--3).}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Initial unresolved pointer (binary):} the first token is one of \emph{this, that, these, those, it, they, here}, and no earlier context in the teaser can resolve it. Operationally, because it is at the beginning, only the initial-token rule is applied.
+\item \textbf{Indefinite-referent density (rate):} $r(S_2)$ for $S_2=$ \emph{someone, somebody, something, anyone, anybody, anything, everybody, everything}. Unlike counting every pronoun, this targets withheld identity.
+\item \textbf{Delayed-revelation frame (binary):} the normalized teaser contains any full phrase: \emph{what happens next; here's why; here is why; you won't believe; wait until; find out why; the reason why; turned out}. Phrases are matched with word boundaries and flexible whitespace.
+\end{enumerate}
+
+\paragraph{II. Audience involvement (4--6).}
+\begin{enumerate}[leftmargin=*,start=4,itemsep=2pt,topsep=2pt]
+\item \textbf{Direct-address density (rate):} $r(S_4)$ for \emph{you, your, yours, yourself, yourselves, you've, you'll}; apostrophe normalization applies.
+\item \textbf{Action invitation (binary):} the first token is \emph{see, watch, discover, learn, read, look, check} or the first two tokens are \emph{find out}. This is a syntactic approximation, not a full imperative parser.
+\item \textbf{Question-hook (binary):} the teaser begins with \emph{who, what, when, where, why, how, which, can, could, would, will, do, does, did, is, are} and contains a question mark.
+\end{enumerate}
+
+\paragraph{III. Affective and narrative framing (7--9).}
+\begin{enumerate}[leftmargin=*,start=7,itemsep=2pt,topsep=2pt]
+\item \textbf{Surprise-word density (rate):} $r(S_7)$ for \emph{shocking, unbelievable, insane, stunning, amazing, bizarre, unexpected, astonishing, incredible}. A simple lexical proxy, not a sentiment classifier.
+\item \textbf{Epistemic-distance density (rate):} $r(S_8)$ for \emph{maybe, might, possibly, apparently, allegedly, supposedly, reportedly, rumored, rumoured}. This may characterize ordinary cautious reporting rather than clickbait; its sign is empirical.
+\item \textbf{Narrative reversal (binary):} occurrence of any ordered phrase \emph{but then, until now, turns out, turned out, except that, what happened next, little did} with case-insensitive exact phrase matching. This targets a reversal promise rather than general sentiment.
+\end{enumerate}
+
+\paragraph{IV. Specificity and presentation (10--12).}
+\begin{enumerate}[leftmargin=*,start=10,itemsep=2pt,topsep=2pt]
+\item \textbf{Numbered payoff promise (binary):} an integer from 1 to 99 occurs among the first two tokens, and one of \emph{ways, reasons, things, tips, facts, signs, secrets, tricks, steps} occurs within the following four tokens.
+\item \textbf{Attention punctuation (relative):} $\min\bigl(1,(N_{!}+N_{?}+N_{\ldots})/m\bigr)$, where three consecutive dots count as one ellipsis event and the Unicode ellipsis counts once. The denominator controls for teaser length.
+\item \textbf{Referent-to-anchor imbalance (relative):} $P/(P+A+1)$, where $P$ counts \emph{he, she, it, they, them, his, her, their, this, that, these, those} and $A$ counts capitalized non-initial tokens in the original text, excluding ALL-CAPS tokens. The latter is deliberately a cheap named-anchor proxy; its errors are studied explicitly.
+\end{enumerate}
+
+\section{Matched inputs and relation features}
+\label{app:context}
+
+Serialize the teaser, title, and lead in that order with the field labels \texttt{Teaser}, \texttt{Title}, and \texttt{Lead}. Count wordpieces in the entire serialization using the pinned MiniLM tokenizer, including special tokens. If the count exceeds 256, trim whole words from the end of the lead first, then the title, then the teaser. Retain at least one word per field. Exclude a record if this minimum exceeds the budget. Compute all context and relation features from the retained text. Record truncation and exclusions by partition. Teaser-only controls on the matched rows use the same retained teaser.
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+\item \textbf{Lexical overlap.} Let $T$ and $L$ be sets of teaser and lead word types respectively, using the letter tokens defined in Appendix~\ref{app:cues} and the fixed English stop-word list from scikit-learn. Compute $|T \cap L|/\max(1,|T|)$.
+\item \textbf{Missing teaser entities.} Extract person, organization, geopolitical, location, and product entities using a pinned English spaCy model. Compare case-insensitively after normalizing whitespace. For teaser and lead entity sets $E_T$ and $E_L$, compute $|E_T\setminus E_L|/\max(1,|E_T|)$.
+\item \textbf{Semantic similarity.} Encode the retained teaser and lead separately using the same frozen, unit-normalized MiniLM encoder. If the cosine similarity is $s$, the relation cue is $(1+s)/2$.
+\end{enumerate}
+
+The first two measures yield zero for an empty teaser word or entity set. Standardize the three relation cues with training statistics.
+
+\section{Encoder settings}
+\label{app:settings}
+
+\paragraph{MiniLM.}
+\url{sentence-transformers/all-MiniLM-L6-v2}, revision
+\url{1110a243fdf4706b3f48f1d95db1a4f5529b4d41}.
+Cache unit-normalized 32-bit vectors using batch size 32 and a maximum of 256 wordpieces. Validate text fingerprints and identifier alignment before fitting.
+
+\paragraph{DistilBERT.}
+\url{distilbert/distilbert-base-uncased}, revision
+\url{12040accade4e8a0f71eabdb258fecc2e7e948be}.
+Use the tokenizer from that revision and record the training precision, hardware, and runtime.
+
+\end{document}

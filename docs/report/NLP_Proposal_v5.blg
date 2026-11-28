@@ -1,0 +1,46 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: NLP_Proposal_v5.aux
+The style file: acl.bst
+Database file #1: references.bib
+You've used 22 entries,
+            2490 wiz_defined-function locations,
+            697 strings with 10747 characters,
+and the built_in function-call counts, 12505 in all, are:
+= -- 1364
+> -- 495
+< -- 20
++ -- 175
+- -- 172
+* -- 860
+:= -- 1832
+add.period$ -- 119
+call.type$ -- 22
+change.case$ -- 174
+chr.to.int$ -- 21
+cite$ -- 22
+duplicate$ -- 536
+empty$ -- 927
+format.name$ -- 199
+if$ -- 2780
+int.to.chr$ -- 2
+int.to.str$ -- 0
+missing$ -- 18
+newline$ -- 157
+num.names$ -- 66
+pop$ -- 209
+preamble$ -- 1
+purify$ -- 196
+quote$ -- 0
+skip$ -- 474
+stack$ -- 0
+substring$ -- 745
+swap$ -- 235
+text.length$ -- 20
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 176
+warning$ -- 0
+while$ -- 97
+width$ -- 29
+write$ -- 362

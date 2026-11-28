@@ -1,0 +1,198 @@
+\begin{thebibliography}{}
+
+\bibitem[\protect\citename{Anand \bgroup et al.\egroup }2017]{anand2017}
+Ankesh Anand, Tanmoy Chakraborty, and Noseong Park.
+\newblock 2017.
+\newblock We used neural networks to detect clickbaits: You won't believe what
+  happened next!
+\newblock In {\em Advances in Information Retrieval}, pages 541--547. Springer.
+\newblock \url{https://doi.org/10.1007/978-3-319-56608-5_46}.
+
+\bibitem[\protect\citename{An{\dj}eli{\'c} \bgroup et al.\egroup
+  }2025]{andelic2025}
+Marija An{\dj}eli{\'c}, Dominik {\v{S}}ipek, Laura Majer, and Jan
+  {\v{S}}najder.
+\newblock 2025.
+\newblock What makes you {CLIC}: Detection of {Croatian} clickbait headlines.
+\newblock In {\em Proceedings of the 10th Workshop on Slavic Natural Language
+  Processing}, pages 116--123. Association for Computational Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2025.bsnlp-1.14}.
+
+\bibitem[\protect\citename{Biyani \bgroup et al.\egroup }2016]{biyani2016}
+Prakhar Biyani, Kostas Tsioutsiouliklis, and John Blackmer.
+\newblock 2016.
+\newblock “8 amazing secrets for getting more clicks”: Detecting clickbaits
+  in news streams using article informality.
+\newblock {\em Proceedings of the AAAI Conference on Artificial Intelligence},
+  30(1):94--100.
+\newblock \url{https://doi.org/10.1609/aaai.v30i1.9966}.
+
+\bibitem[\protect\citename{Brosco{\c{t}}eanu and Ionescu}2023]{roclico2023}
+Daria-Mihaela Brosco{\c{t}}eanu and Radu~Tudor Ionescu.
+\newblock 2023.
+\newblock A novel contrastive learning method for clickbait detection on
+  {RoCliCo}: A {Romanian} clickbait corpus of news articles.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2023}, pages 9547--9555. Association for Computational Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2023.findings-emnlp.640}.
+
+\bibitem[\protect\citename{Chakraborty \bgroup et al.\egroup
+  }2016]{chakraborty2016}
+Abhijnan Chakraborty, Bhargavi Paranjape, Sourya Kakarla, and Niloy Ganguly.
+\newblock 2016.
+\newblock Stop clickbait: Detecting and preventing clickbaits in online news
+  media.
+\newblock In {\em Proceedings of the IEEE/ACM International Conference on
+  Advances in Social Networks Analysis and Mining}, pages 9--16.
+\newblock \url{https://doi.org/10.1109/ASONAM.2016.7752207}.
+
+\bibitem[\protect\citename{Desai and Durrett}2020]{desai2020}
+Shrey Desai and Greg Durrett.
+\newblock 2020.
+\newblock Calibration of pre-trained transformers.
+\newblock In {\em Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing}, pages 295--302. Association for Computational
+  Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2020.emnlp-main.21}.
+
+\bibitem[\protect\citename{Guo \bgroup et al.\egroup }2017]{guo2017calibration}
+Chuan Guo, Geoff Pleiss, Yu~Sun, and Kilian~Q. Weinberger.
+\newblock 2017.
+\newblock On calibration of modern neural networks.
+\newblock In {\em Proceedings of the 34th International Conference on Machine
+  Learning}, volume~70 of {\em Proceedings of Machine Learning Research}, pages
+  1321--1330.
+\newblock \url{https://proceedings.mlr.press/v70/guo17a.html}.
+
+\bibitem[\protect\citename{Indurthi \bgroup et al.\egroup }2020]{indurthi2020}
+Vijayasaradhi Indurthi, Bakhtiyar Syed, Manish Gupta, and Vasudeva Varma.
+\newblock 2020.
+\newblock Predicting clickbait strength in online social media.
+\newblock In {\em Proceedings of the 28th International Conference on
+  Computational Linguistics}, pages 4835--4846.
+\newblock \url{https://doi.org/10.18653/v1/2020.coling-main.425}.
+
+\bibitem[\protect\citename{Islam \bgroup et al.\egroup }2026]{islam2026}
+Md.~Minhazul Islam, Md.~Tanbeer Jubaer, Amith Khandakar, Shovon Sarker, Sumaiya
+  Rahman, Md.~Masum Mia, Mohamed~Arselene Ayari, and Hamed Noori.
+\newblock 2026.
+\newblock {YTClickbait21K}: Human-annotated multimodal dataset for {YouTube}
+  clickbait detection across diverse channels and content categories.
+\newblock arXiv:2606.14780.
+\newblock Dataset version 2,
+  \url{https://doi.org/10.6084/m9.figshare.31891576.v2}.
+
+\bibitem[\protect\citename{Kuntur \bgroup et al.\egroup }2026]{kuntur2026}
+Soveatin Kuntur, Panggih~Kusuma Ningrum, Anna Wr{\'o}blewska, Maria Ganzha, and
+  Marcin Paprzycki.
+\newblock 2026.
+\newblock Clickbait detection: Quick inference with maximum impact.
+\newblock In {\em Computational Science -- ICCS 2026 Workshops}, volume 16787
+  of {\em Lecture Notes in Computer Science}, pages 33--40. Springer.
+\newblock \url{https://doi.org/10.1007/978-3-032-29909-3_3}.
+
+\bibitem[\protect\citename{Michaluk \bgroup et al.\egroup }2026]{michaluk2026}
+Wojciech Michaluk, Tymoteusz Urban, Mateusz Kubita, Soveatin Kuntur, and Anna
+  Wr{\'o}blewska.
+\newblock 2026.
+\newblock Click it or leave it: Detecting and spoiling clickbait with
+  informativeness measures and large language models.
+\newblock arXiv:2602.18171.
+\newblock \url{https://arxiv.org/abs/2602.18171}.
+
+\bibitem[\protect\citename{Potthast \bgroup et al.\egroup }2016]{potthast2016}
+Martin Potthast, Sebastian K{\"o}psel, Benno Stein, and Matthias Hagen.
+\newblock 2016.
+\newblock Clickbait detection.
+\newblock In {\em Advances in Information Retrieval}, pages 810--817. Springer.
+\newblock \url{https://doi.org/10.1007/978-3-319-30671-1_72}.
+
+\bibitem[\protect\citename{Potthast \bgroup et al.\egroup
+  }2018a]{potthast2018challenge}
+Martin Potthast, Tim Gollub, Matthias Hagen, and Benno Stein.
+\newblock 2018a.
+\newblock The clickbait challenge 2017: Towards a regression model for
+  clickbait strength.
+\newblock arXiv:1812.10847.
+\newblock \url{https://arxiv.org/abs/1812.10847}.
+
+\bibitem[\protect\citename{Potthast \bgroup et al.\egroup }2018b]{potthast2018}
+Martin Potthast, Tim Gollub, Kristof Komlossy, Sebastian Schuster, Matti
+  Wiegmann, Erika Patricia~Garces Fernandez, Matthias Hagen, and Benno Stein.
+\newblock 2018b.
+\newblock Crowdsourcing a large corpus of clickbait on {Twitter}.
+\newblock In {\em Proceedings of the 27th International Conference on
+  Computational Linguistics}, pages 1498--1507.
+\newblock \url{https://aclanthology.org/C18-1127/}.
+
+\bibitem[\protect\citename{Reimers and Gurevych}2019]{reimers2019sbert}
+Nils Reimers and Iryna Gurevych.
+\newblock 2019.
+\newblock {Sentence-BERT}: Sentence embeddings using siamese {BERT}-networks.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing}, pages 3982--3992. Association for Computational
+  Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/D19-1410}.
+
+\bibitem[\protect\citename{R{\"o}ttger and Pierrehumbert}2021]{rottger2021}
+Paul R{\"o}ttger and Janet~B. Pierrehumbert.
+\newblock 2021.
+\newblock Temporal adaptation of {BERT} and performance on downstream document
+  classification: Insights from social media.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  EMNLP 2021}, pages 2400--2412. Association for Computational Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2021.findings-emnlp.206}.
+
+\bibitem[\protect\citename{S{\o}gaard \bgroup et al.\egroup }2021]{sogaard2021}
+Anders S{\o}gaard, Sebastian Ebert, Jasmijn Bastings, and Katja Filippova.
+\newblock 2021.
+\newblock We need to talk about random splits.
+\newblock In {\em Proceedings of the 16th Conference of the European Chapter of
+  the Association for Computational Linguistics}, pages 1823--1832. Association
+  for Computational Linguistics.
+\newblock \url{https://doi.org/10.18653/v1/2021.eacl-main.156}.
+
+\bibitem[\protect\citename{Wang \bgroup et al.\egroup }2020]{wang2020minilm}
+Wenhui Wang, Furu Wei, Li~Dong, Hangbo Bao, Nan Yang, and Ming Zhou.
+\newblock 2020.
+\newblock {MiniLM}: Deep self-attention distillation for task-agnostic
+  compression of pre-trained transformers.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~33, pages 5776--5788.
+\newblock
+  \url{https://proceedings.neurips.cc/paper/2020/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}.
+
+\bibitem[\protect\citename{Wei and Wan}2017]{wei2017}
+Wei Wei and Xiaojun Wan.
+\newblock 2017.
+\newblock Learning to identify ambiguous and misleading news headlines.
+\newblock In {\em Proceedings of the Twenty-Sixth International Joint
+  Conference on Artificial Intelligence}, pages 4172--4178.
+\newblock \url{https://doi.org/10.24963/ijcai.2017/583}.
+
+\bibitem[\protect\citename{Wu \bgroup et al.\egroup }2020]{wu2020}
+Chuhan Wu, Fangzhao Wu, Tao Qi, and Yongfeng Huang.
+\newblock 2020.
+\newblock Clickbait detection with style-aware title modeling and co-attention.
+\newblock In {\em Proceedings of the 19th China National Conference on
+  Computational Linguistics}, pages 1143--1154.
+\newblock \url{https://aclanthology.org/2020.ccl-1.106/}.
+
+\bibitem[\protect\citename{Yi \bgroup et al.\egroup }2022]{yi2022}
+Xiaoyuan Yi, Jiarui Zhang, Wenhao Li, Xiting Wang, and Xing Xie.
+\newblock 2022.
+\newblock Clickbait detection via contrastive variational modelling of text and
+  label.
+\newblock In {\em Proceedings of the Thirty-First International Joint
+  Conference on Artificial Intelligence}, pages 4475--4481.
+\newblock \url{https://doi.org/10.24963/ijcai.2022/621}.
+
+\bibitem[\protect\citename{Zhou}2017]{zhou2017}
+Yiwei Zhou.
+\newblock 2017.
+\newblock Clickbait detection in tweets using self-attentive network.
+\newblock arXiv:1710.05364.
+\newblock \url{https://arxiv.org/abs/1710.05364}.
+
+\end{thebibliography}

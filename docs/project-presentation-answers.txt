@@ -1,0 +1,37 @@
+1. Adding the same cues to TF-IDF is an optional April comparison. We’ll check C−B on the February and March test windows as well. Webis-17 ends in April.
+
+2. A/B/C predict clickbait at scores above 0.5. March selects regularization. From B to C, April average precision rose from 0.652 to 0.674 and the predicted-positive rate fell from 32.9% to 32.2%. Average precision measures ranking independently of the 0.5 cutoff.
+
+3. Yes. A small gain from adding the cues to TF-IDF would be consistent with the cues overlapping with n-gram features. The April C−B gain shows incremental value for our MiniLM classifier. It leaves open what information the embeddings encode.
+
+4. The main risks are cross-split duplicates, external data compatibility, and Jeff setup. We’ll audit before final scoring, drop windows below 1,000 test posts, and keep Webis-16 descriptive if compatibility checks fail. We’ll test all three required Jeff variants early on training data.
+
+5. Yes. Removing a family measures its value given the other cues. Adding one family to B measures what it contributes on its own. The four removals are planned, and the add-one checks are optional on the April window.
+
+6. Vocabulary and teaser patterns can change as topics change, even with similar clickbait prevalence. We’ll measure monthly word and cue frequencies and check whether the C−B gain varies with them.
+
+7. The first 96 words give all context models a fixed opening excerpt within a shared input budget. The lead can miss reveals deeper in the article. A sensitivity check with a different lead length is optional.
+
+8. The expanding windows change both training size and period. An optional control uses equally sized, class-matched samples from December and February, with the same March validation and April test. We’d compare C−B under both training samples.
+
+9. Cross-platform performance is unmeasured. We may test the frozen models on English YouTube titles uploaded after April 2017. That would measure transfer across platform, time, and annotation policy together.
+
+10. Class weighting can shift the raw probabilities. We’ll report Brier scores and reliability plots for those scores. Any recalibration will use unweighted validation rows and be reported separately.
+
+11. System D adds the fraction of teaser content-word types found in the lead, the fraction of teaser named entities missing from it, and MiniLM cosine similarity between teaser and lead rescaled to [0, 1].
+
+12. Prior clickbait studies motivated the cue types. We defined short lexicons for specific patterns, such as common forms of “you” and “your.” The checkpoint records the exact rules used, and April had already been scored under v2. The timing of the revised rule freeze relative to the first March or April inspection is unverified.
+
+13. Character five-gram Jaccard similarity flags candidates. Confirming the same article requires a shared article ID where available, identical body text, or substantial shared passages. We’ll freeze the review criteria on December–January data and log uncertain pairs.
+
+14. C caught the “These cities…” teaser in the April pilot, which both A and B missed. Its opening matches our unresolved-reference cue. We’ll check whether that pattern recurs in paired errors.
+
+15. From B to C, April error rates fell from 41.4% to 39.3% for posts with 3–2 votes and from 16.3% to 13.9% for those with 4–1 or 5–0 votes. We’ll review the corrected cases to see which are formulaic.
+
+16. We have scores across the regularization grid and still need to check coefficient signs. A flip means the fitted direction depends on regularization. Held-out ablations test whether the cues improve predictions.
+
+17. Yes. We standardize the 12 cue columns using training means and standard deviations and reuse that scaler on validation and test. C receives the same 384 unit-normalized embedding coordinates as B.
+
+18. Adding cues to MiniLM lets us measure their incremental value over fixed sentence embeddings with the same classifier family. TF-IDF gives us a strong lexical reference. The optional A+cue run would test what the cues add to that reference.
+
+April pilot figures refer to the 3,580 saved test predictions in results/poc/main/.
