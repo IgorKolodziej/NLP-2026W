@@ -24,11 +24,11 @@ Read this at the start of every conversation. When plan, code, or reports confli
 
 **Stack:** Python **3.11+** via **[uv](https://docs.astral.sh/uv/)** (`pyproject.toml`, committed `uv.lock`); scikit-learn, sentence-transformers, PyTorch, NumPy, matplotlib. Install with `uv sync`; run tools with `uv run …`. Do not add `requirements.txt`. CPU OK for linear models; optional GPU for one-time embedding cache.
 
-**Full-project secondary experiment:** matched teaser/title/96-word-lead A_ctx/B_ctx/C_ctx/D_ctx models and three relation cues; separate from primary A/B/C. Jeff and YouTube evaluation are optional. These are outside the immediate PoC.
+**Full-project comparisons:** matched teaser/title/96-word-lead A_ctx/B_ctx/C_ctx/D_ctx models with three relation cues and a required Jeff-Qwen3.5 comparison covering zero-shot, few-shot, and LoRA. YouTube evaluation is optional. The immediate PoC covers primary A/B/C.
 
 **Out of scope:** spoiler generation, factual verification, multilingual work, browser extensions, live scraping.
 
-**Ground truth:** [`NLP_Proposal_v4-1.tex`](NLP_Proposal_v4-1.tex) — hypotheses, pipeline, exact twelve-cue specification, evaluation, deliverables and limitations. Earlier code/results follow the original proposal and remain historical artifacts. Extend or deviate only with explicit justification in phase reports.
+**Ground truth:** [`NLP_Proposal_v5.tex`](docs/report/NLP_Proposal_v5.tex) — hypotheses, pipeline, exact twelve-cue specification, evaluation, deliverables and limitations. Earlier code/results follow the original proposal and remain historical artifacts. Extend or deviate only with explicit justification in phase reports.
 
 **Immediate delivery:** the presentation PoC on branch `feat/poc`, as scoped in [`PLAN.md`](PLAN.md): one temporal window, A/B/C, exact data checks, basic EDA and slide-ready artifacts. Use plain filenames without proposal-version suffixes. Full robustness/ablations/context/external studies remain later work. April was scored in an earlier pilot; disclose this prior exposure.
 

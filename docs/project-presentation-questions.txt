@@ -1,0 +1,53 @@
+1.
+Even though adding the 12 language cues improved macro F1 by 2.63 percentage points over MiniLM on April posts, TF-IDF still got the highest score in that window—are you planning to test combining TF-IDF with those cues or check whether the cue gain holds up in later months?
+
+2.
+You use macro F1 as the main metric, but it depends on the decision threshold. Do all systems use a fixed 0.5 threshold, or do you tune it on March for each system separately? If it is fixed, how do you know that the gain of C over B comes from better separation of the classes and not just from a different share of posts predicted as clickbait?
+
+3.
+At 7:07 you say that TF-IDF has the highest macro F1, above the hybrid system. Did you consider adding the same 12 cues to TF-IDF (A + cues)? If they do not help there, could the 2.63-point gain mean that the cues only restore word-level information that MiniLM loses?
+
+4.
+What do you see as the biggest risks for the next phase of the project, and do you have a fallback plan for them?
+
+5.
+For H3 you plan to remove one cue family at a time. But the cue families are probably correlated with each other and partly with the MiniLM vector, so when one family is removed, the others can take over its role, and its contribution may look smaller than it really is. Would it be useful to also do the opposite - add each family alone to system B - and compare both views?
+
+6.
+Your title says "under temporal shift", but the data covers five months (December 2016 to April 2017), and the clickbait share is similar from January to April on your chart. What shift do you expect in this window, and what makes it relevant for your question about the 12 cues?
+
+7.
+In System D, you use the first 96 words of the article. However, information deliberately withheld by a clickbait teaser may only appear much later in the article. Is there a particular reason for choosing 96 words, and do you plan to investigate how sensitive your results are to the length of the article excerpt?
+
+8.
+When evaluating model performance across different months, do you plan to control for training set size? For example, training models on equally sized samples from different months and evaluating them on the same test month could help isolate the effect of temporal distribution shift. This could also reveal whether handcrafted linguistic cues are more robust to temporal shift than MiniLM embeddings
+
+9.
+Since Webis-17 contains Twitter posts, do you think your model would work well on data from other social media platforms?
+
+10.
+At 3:58 you upweight the less frequent clickbait class during fitting, and at 6:27 you evaluate calibration using Brier score. Do you plan to recalibrate the predicted probabilities afterward, since class weighting shifts them away from the true base rate?
+
+11.
+In System D, what are the three measurements you plan to use to capture how the teaser relates to the article excerpt?
+
+12.
+How did you choose the 12 cues and their token lists (e.g. the seven direct-address tokens)? Were they fixed before you looked at the validation and April posts?
+
+13.
+When checking near-duplicates, what evidence will you use to decide that two posts are versions of the same article rather than independent reporting about the same event?
+
+14.
+Although TF-IDF scores highest overall, are there particular types of teaser that your hybrid model handles better? What would those examples tell you about the value of the added linguistic cues?
+
+15.
+Since Webis-17 provides more granular annotator agreement data alongside the binary labels, have you analyzed - or do you plan to check in your error analysis - whether the 12 cues mainly help on borderline, low-agreement posts, or if they mostly catch obvious, formulaic clickbait?
+
+16.
+Did you look at the learned weights of the 12 cues in system C, and do their signs stay the same when you change the regularization strength? If a cue's weight flips, can we still say it helps?
+
+17.
+At 3:44 System C adds 12 cue features to 384 embedding dimensions in one logistic regression. Do you scale the cues so they aren't drowned out by shared regularization?
+
+18.
+You said TF-IDF had the highest macro F1 in April, higher than both MiniLM systems. Why do you add the cues to MiniLM and not to TF-IDF, which is the stronger baseline?
