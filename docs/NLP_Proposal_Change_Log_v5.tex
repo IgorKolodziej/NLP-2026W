@@ -1,0 +1,65 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,enumitem,hyperref}
+\setlist[enumerate]{leftmargin=*,itemsep=7pt,topsep=4pt}
+\title{Changes from Proposal v2 to v5\\\large Clickbait Without the Click}
+\author{NLP Project, Winter 2026/27}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\noindent This log compares the original Phase~1 submission (\path{docs/nlp_proposal_v2.tex}) with the revised Phase~2 proposal (\path{docs/report/NLP_Proposal_v5.tex}).
+
+\section*{Research questions and experimental design}
+\begin{enumerate}
+\item \textbf{Made the research questions and hypotheses explicit.} V2 already used paired C-minus-B macro-$F_1$ and three chronological windows. V5 specifies the April cue-gain hypothesis (H1), a positive estimated gain in every eligible chronological window (H2), the exploratory question of conditional cue-family gains (RQ3), and the secondary relation-cue hypothesis (H4). These comparisons address the supervisor's request for testable questions and a clearer research contribution.
+
+\item \textbf{Redesigned and fully specified the twelve teaser cues.} V2 described broad feature families. Appendix~A now gives four three-cue families with exact formulas, lexicons, normalization and edge-case rules. V5 calls for archiving the rule file and its checksum before further scoring and recording the sources and data consulted when choosing the lexicons. The presentation checkpoint records the hash of \path{resources/linguistic_cues.json}.
+
+\item \textbf{Added a matched teaser--article experiment.} A/B/C still use teasers. The four context models use the same complete-case rows and retained teaser, title and lead. The lead begins with 96 whitespace-delimited words. A shared 256-wordpiece limit trims the lead, then the title, then the teaser. $C_{\mathrm{ctx}}-B_{\mathrm{ctx}}$ measures the value of the twelve teaser cues, and $D_{\mathrm{ctx}}-C_{\mathrm{ctx}}$ measures the value of lexical overlap, missing teaser entities and semantic similarity. Teaser-only controls are fitted and evaluated on the same complete-case partitions. This controls text and row availability in each comparison.
+
+\item \textbf{Added three required Jeff-Qwen3.5 variants.} Zero-shot, few-shot and low-rank adaptation (LoRA) use the same main-window teasers and test identifiers as A/B/C. Select the balanced demonstrations and fit the adapter using training rows, then select the adapter checkpoint by validation macro-$F_1$. Assign the label using the higher native answer score. Any additional window uses its own training rows for demonstrations and adapter fitting. Jeff is a separate method-class comparison in the full project.
+
+\item \textbf{Expanded the analysis across months.} V5 compares prevalence, teaser length, cue frequencies, and word frequencies over a fixed December vocabulary. Training size and composition both change across the expanding windows. An optional check uses equal-sized, class-matched December and February samples with the same March validation and April test. This helps assess cue gains across months while accounting for differences in the training data.
+\end{enumerate}
+
+\section*{Datasets, splitting and leakage}
+\begin{enumerate}[resume]
+\item \textbf{Added an optional YouTube transfer check.} YTClickbait21K version~2 provides \path{Final_data.csv}. The optional evaluation applies frozen teaser models to eligible English titles uploaded after April 2017, following language and overlap checks. Platform and annotation differences accompany the time difference.
+
+\item \textbf{Specified Webis-16 provenance and the Webis-17 test restriction.} Webis-16 moves from collection pending to ready for descriptive comparison. V5 records version~1 of the \href{https://doi.org/10.5281/zenodo.3251557}{public archive}, retrieval on 28 November 2026 and CC BY~4.0 licence. Class balance, teaser length and duplicates can be compared. External scoring of frozen main-window A/B/C requires compatible text and labels and external overlap exclusions. The separate 18,979-post Webis-17 challenge test is restricted through TIRA and excluded.
+
+\item \textbf{Reconciled the pilot counts and defined eligibility.} V2 reported 19,073 posts after removing empty and repeated teasers. The pilot ledger records 391 further repeated-title exclusions, leaving 18,682 posts. V5 reports monthly class counts and train, validation and test sizes for all three windows. It uses UTC months and requires at least 1,000 test posts after auditing. Report the size and reason when a window is dropped.
+
+\item \textbf{Specified the grouped-random diagnostic.} V5 groups the exact-cleaned pool by normalized title, with a namespaced ID for missing titles, and merges groups linked by confirmed duplicates. It stratifies whole groups by majority label with ties assigned to class~0, uses seeds 42, 43 and 44, and targets the final main-window proportions. This keeps related posts together and makes the random diagnostic more comparable in split sizes.
+
+\item \textbf{Specified a broader overlap audit.} The pilot completed exact ID, teaser and title checks across the main split. The full audit adds available body hashes, URL-stripped teasers across corpora, and character five-gram Jaccard checks. A shared article ID, matching body, or substantial shared text corroborates article identity. Freeze review criteria using December and January data and exclude confirmed repeats from later partitions or from the external corpus as appropriate. These checks address repeated article content that the pilot's title proxy can miss.
+
+\item \textbf{Clarified how the released labels relate to the ratings.} The training target remains \texttt{truthClass}. Across the public Webis-17 release, it agrees with majority vote after mapping ratings of $0$ and $1/3$ to negative and $2/3$ and $1$ to positive. This is equivalent to \texttt{truthMedian} $\geq 0.5$ in the release. Keep the ratings and \texttt{truthMean} for error analysis, including comparisons of 3--2 votes with 4--1 or 5--0 agreement.
+\end{enumerate}
+
+\section*{Literature, analysis and presentation}
+\begin{enumerate}[resume]
+\item \textbf{Reworked the state-of-the-art comparison.} V5 labels evaluation partitions and metric averaging where reported, credits Zhou for the winning challenge system, and replaces Yu's insufficiently documented result with Wu et al.\ (2020). Wu's result uses the 2,495 released development items as the test set and labels from mean ratings above 0.5. The input description for Potthast et al.'s 0.79 ROC AUC still needs correction in the report. The score uses selected features across input categories, as shown in \href{https://downloads-cf.webis.de/publications/papers/potthast_2016b.pdf}{Table~2 of the source paper}.
+
+\item \textbf{Added literature on splitting, temporal adaptation and calibration.} S\o gaard et al.\ (2021) motivate the grouped-random diagnostic, R\"ottger and Pierrehumbert (2021) motivate comparing language and performance changes over time, and Desai and Durrett (2020) support examining calibration under distribution shift.
+
+\item \textbf{Made the comparison with Michaluk et al.\ explicit.} Their embedding-only and hybrid runs use 3,072 and 1,000 coordinates, respectively. B and C use the same 384 cached coordinates and logistic-regression family with the same selection procedure. This isolates the incremental predictive value of the twelve cues for the tested models under chronological evaluation.
+
+\item \textbf{Specified uncertainty, calibration and error analysis.} V2 already planned calibration, an April interval and at least 20 categorized errors. V5 specifies 2,000 paired bootstrap draws with seed~42 and 95\% percentile intervals for every eligible temporal window. Confirmed article or duplicate groups are resampling units, with singleton posts for other rows. Compare mean grouped-random C-minus-B with the April-window effect. V5 also specifies predicted-positive rates, ten equal-width calibration bins with counts, and optional recalibration on unweighted validation rows. Four leave-one-family-out runs estimate conditional gains, with optional add-one-family and TF--IDF-plus-cues checks.
+
+\item \textbf{Updated the report and reproducibility details.} V5 restores the course template credit under the title, manages references in a separate bibliography, and specifies the cues, matched context inputs and encoder revisions in appendices. The work plan gives each weekly target an accountable owner and specifies measured training, inference, feature extraction, encoding and memory costs.
+\end{enumerate}
+
+\section*{Model selection, pilot history and milestone scope}
+\begin{enumerate}[resume]
+\item \textbf{Replaced randomized regularization search with a fixed grid.} A/B/C, the context variants and the ablations use the shared logistic-regression grid $\{0.01, 0.1, 1, 10, 100\}$. Select by each window's validation macro-$F_1$ with ties going to the smallest setting. Fit preprocessing and refit the chosen classifier on training rows. Predict clickbait when the score exceeds 0.5. This fixes the selection budget and decision rule across the linear models.
+
+\item \textbf{Added a fine-tuned DistilBERT comparator.} Use the pinned tokenizer and fine-tune the encoder with a binary head on the same W3 teaser IDs. Select the checkpoint by March macro-$F_1$, evaluate on April and record truncation and measured compute. This adds a fine-tuned encoder method class to the full-project comparison.
+
+\item \textbf{Accounted for prior April scoring.} V2 described April as untouched. V5 acknowledges the original-cue pilot. The saved presentation checkpoint also scored April with the revised cues and fixed grid. Both runs used 3,580 April test posts. This history limits interpretation of later runs on the same month. The records are in \path{results/bc_temporal_main_test.json}, \path{results/poc/main/summary.json} and \path{docs/PLAN.md}.
+
+\item \textbf{Specified the milestone scope.} The 2 December Phase~2 proof of concept covers W3 A/B/C. The full deliverables include final audited manifests, the temporal and grouped-random suite, ablations, DistilBERT, matched context and all three Jeff variants. The schedule places the final audit before those runs and assigns review and reproduction time before final delivery.
+\end{enumerate}
+\end{document}
