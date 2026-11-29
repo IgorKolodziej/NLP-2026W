@@ -14,6 +14,9 @@ from importlib.metadata import version
 import pandas as pd
 
 from clickbait.config import load_config, repo_root
+from clickbait.cues import CUE_NAMES
+from clickbait.embeddings import EMBEDDING_DIM
+from clickbait.metrics import hardware_and_memory
 from clickbait.models.neural import train_neural_validation
 from clickbait.models.system_a import train_system_a_validation
 from clickbait.splits import load_manifest
@@ -58,6 +61,7 @@ def main() -> None:
     with model_path.open("wb") as f:
         pickle.dump(model, f)
     predictions.to_parquet(predictions_path, index=False)
+    runtime = hardware_and_memory()
     summary.update({
         "split": manifest.name, "split_type": manifest.split_type,
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -69,15 +73,23 @@ def main() -> None:
         ).strip()),
         "python_version": platform.python_version(),
         "package_versions": {name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "pyarrow")},
+        "hardware": runtime["hardware"],
+        "peak_rss_bytes": runtime["peak_rss_bytes"],
+        "measurement": {"peak_rss": "process-wide high-water host RSS for this validation run"},
         "config": cfg,
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         "uv_lock_sha256": hashlib.sha256((root / "uv.lock").read_bytes()).hexdigest(),
+        "model_sha256": hashlib.sha256(model_path.read_bytes()).hexdigest(),
+        "validation_predictions_sha256": hashlib.sha256(predictions_path.read_bytes()).hexdigest(),
         "artifacts": {
             "model": str(model_path.relative_to(root)),
             "validation_predictions": str(predictions_path.relative_to(root)),
         },
     })
+    if args.system == "C":
+        coefs = model.named_steps["classifier"].coef_[0, EMBEDDING_DIM:]
+        summary["cue_weights"] = dict(zip(CUE_NAMES, [float(w) for w in coefs], strict=True))
     if args.system != "A":
         summary["embedding_archive_sha256"] = json.loads(
             (cache_dir / "meta.json").read_text(encoding="utf-8"))["archive_sha256"]
