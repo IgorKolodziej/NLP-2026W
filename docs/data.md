@@ -21,6 +21,8 @@ Source: Zenodo record [5530410](https://zenodo.org/records/5530410), file `click
 
 The immediate PoC uses only `temporal_main`. Existing random manifests are historical diagnostics, not newly rerun results. The full plan replaces their ratios with the main temporal proportions and uses majority group labels.
 
+The v5 audit (approximate and cross-corpus overlap, audited manifests) is described in [audit.md](audit.md).
+
 ## PoC audit
 
 `scripts/run_poc.py` validates unique raw IDs and matching instance/truth ID sets, rebuilds the existing cleaning policy, and compares its retained IDs/text/labels with the processed pilot. Its ID-only `exclusion_ledger.csv` records each row's stage, reason and representative. The verified stages are 19,538 raw, 54 empty removals, 411 repeated-teaser removals, 391 repeated-title removals, and 18,682 retained (4,448 positive).
