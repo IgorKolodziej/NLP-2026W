@@ -1,21 +1,27 @@
 # Clickbait Without the Click
 
-English clickbait detection under chronological evaluation. The presentation checkpoint compares word/character TF–IDF, frozen MiniLM embeddings, and the same embeddings plus twelve linguistic cues. All use balanced logistic regression with a shared validation-selected regularization grid.
+English clickbait detection under chronological evaluation on Webis-Clickbait-17. The study asks whether twelve linguistic cues improve macro-F₁ over frozen MiniLM embeddings with the same logistic regression (paired C−B). Systems:
 
-The working branch is `feat/poc`. See [PLAN.md](PLAN.md) for the smaller presentation checkpoint and remaining project work, and [presentation/PLAN.md](presentation/PLAN.md) for the ten-minute video storyboard.
+- **A:** word 1–2 and character 3–5 TF–IDF + L2 logistic regression.
+- **B:** frozen `all-MiniLM-L6-v2` embeddings (384 dimensions) + the same LR family.
+- **C:** B's identical embedding coordinates + twelve train-standardized cues + LR.
+
+All use balanced LR with a shared validation-selected regularization grid. The experiments and deliverables are defined in [docs/report/NLP_Proposal_v5.tex](docs/report/NLP_Proposal_v5.tex); implementation status is tracked in [docs/PLAN.md](docs/PLAN.md).
 
 ## Setup
 
-Use Python 3.11+ and [uv](https://docs.astral.sh/uv/). Dependencies are pinned in `uv.lock`.
+Python 3.11+ and [uv](https://docs.astral.sh/uv/). Dependencies are pinned in `uv.lock`.
 
 ```bash
 uv sync --locked
 uv run --locked python scripts/smoke_config.py
 ```
 
-## Data
+Settings (paths, seed, MiniLM revision, LR family, regularization grid) are in `configs/experiment.yaml`.
 
-Download the public Webis-Clickbait-17 labelled training archive, not the restricted challenge test. Source: [Zenodo record 5530410](https://zenodo.org/records/5530410), `clickbait17-train-170630.zip`, CC BY 4.0. The archive is about 937 MB; extract only its two JSONL files. Raw data and caches are gitignored.
+## Data and audit
+
+Download the public Webis-Clickbait-17 labelled archive (not the restricted challenge test): [Zenodo record 5530410](https://zenodo.org/records/5530410), `clickbait17-train-170630.zip`, CC BY 4.0, about 937 MB. Webis-16 is [Zenodo record 3251557](https://zenodo.org/records/3251557), `corpus-webis-clickbait-16.zip`. Raw data and caches are gitignored.
 
 ```bash
 mkdir -p data/raw
@@ -24,11 +30,10 @@ curl -fL --retry 2 -o data/raw/clickbait17-train-170630.zip \
 unzip -j data/raw/clickbait17-train-170630.zip \
   'clickbait17-validation-170630/instances.jsonl' \
   'clickbait17-validation-170630/truth.jsonl' -d data/raw
+uv run --locked python scripts/build_audit.py
 ```
 
-The repository includes the processed pilot table and existing main split. The PoC independently rebuilds cleaning from raw inputs and rejects a processed table that differs. It records the 54 empty, 411 repeated-teaser and 391 repeated-title exclusions in an ID-only ledger. Final pilot size is 18,682, with 4,448 positive labels. Official `truthClass` is the target; annotation ratings support interpretation only.
-
-Cleaning details: [docs/data.md](docs/data.md). The current checkpoint checks exact teaser/title overlap and chronological months. Article titles are imperfect identity proxies, and the full near-duplicate audit remains future work. Publisher IDs are unavailable.
+The audit command produces the cleaned table (`data/processed_v5/`), the six split manifests (`data/splits_v5/`) and the audit outputs (`results/audit/`). Details: [docs/data.md](docs/data.md) and [docs/audit.md](docs/audit.md). Publisher IDs are unavailable, so evaluation is chronological.
 
 ## Frozen embedding cache
 
@@ -37,36 +42,19 @@ uv run --locked python scripts/cache_embeddings.py --device cpu
 uv run --locked python scripts/cache_embeddings.py --check
 ```
 
-The first command downloads the pinned `sentence-transformers/all-MiniLM-L6-v2` revision, creates unit-normalized 384-dimensional vectors and records encoding metadata. It encodes text without labels or dataset-fitted statistics. To reuse the team cache, copy both `embeddings.npz` and `meta.json` into `cache/embeddings/`, then run `--check`. IDs, text fingerprints, encoder settings and archive checksums must agree. For a small training-only encoding check, use `--sample-size 64`; this does not replace the full cache.
+The first command downloads the pinned MiniLM revision and writes unit-normalized 384-dimensional vectors and encoding metadata to `cache/embeddings/`. To reuse a shared cache, copy `embeddings.npz` and `meta.json` there and run `--check`. IDs, text fingerprints, encoder settings and archive checksums must agree. `--sample-size 64` runs a small training-only encoding check.
 
-## Reproduce one PoC result
-
-After setup, raw-data extraction and cache creation, run:
+## Validation runs
 
 ```bash
-uv run --locked python scripts/run_poc.py --output results/poc/local
-uv run --locked python scripts/run_poc.py --verify results/poc/local
+uv run --locked python scripts/train_validation.py --system A --split temporal_main
+uv run --locked python scripts/train_validation.py --system B --split temporal_main
+uv run --locked python scripts/train_validation.py --system C --split temporal_main
 ```
 
-The pinned presentation result lives in `results/poc/main/`; `local` is a fresh reproduction directory. Use another new name for additional runs; existing results are not overwritten. The runner uses `temporal_main`: December 2016–February 2017 training (11,184 posts), March validation (3,918), April test (3,580, including 830 positives). It selects `C` from `[0.01, 0.1, 1, 10, 100]` by validation macro-F₁, resolves ties with smallest `C`, refits on training only and uses the default 0.5 decision rule. Vocabulary/IDF and cue scaling are fitted on training rows only. Nonconvergence aborts the run.
+Each run fits vocabulary, IDF, cue scaler and classifier on the manifest's training rows, selects `C` from `[0.01, 0.1, 1, 10, 100]` by validation macro-F₁ (smallest value on ties), refits on training rows only and scores validation only. Nonconvergence aborts the run. Summaries go to `results/validation/`, fitted models and predictions to the gitignored `results/validation/runs/`. Test scoring is not part of this command.
 
-Systems:
-
-- **A:** word 1–2 and character 3–5 TF–IDF + L2 logistic regression.
-- **B:** frozen MiniLM + the same LR family.
-- **C:** B's identical embedding coordinates + twelve train-standardized cues + LR.
-
-Cue definitions and exact lexicons: [docs/cues.md](docs/cues.md). All twelve cues use teaser text only and form four families of three.
-
-Outputs include a data audit/ledger, pre-scoring protocol snapshot, all candidate validation scores, test metrics and ID-aligned predictions, measured timings/peak host RSS, and presentation charts/tables/examples. Large fitted pipelines live in documented gitignored storage under `results/runs/`. The verifier checks frozen inputs/models and recomputes predictions and metrics without fitting.
-
-Runtime and memory measurements describe the current process/hardware. Distinguish cache construction, model selection/training and test inference when citing cost. Shared-process peak RSS is not a separate per-model memory estimate. Run times can vary across machines.
-
-## Presentation
-
-The editable reveal.js deck and two-person script live in [presentation/](presentation/). Its README explains rendering, presenting and recording the ten-minute video. Main slides distinguish observed pilot results from future hypotheses. The script includes slide timings and the presenter handoff.
-
-The video covers the problem, revised SOTA, methodology, working PoC, preliminary findings and next steps. It supports the 25 November Q&A and 2 December assessed Phase 2 submission. Contribution hours, formal LLM declaration and full report/rebuttal requirements remain team submission responsibilities.
+Cue definitions: [docs/cues.md](docs/cues.md) (twelve cues in four families, lexicons in `resources/linguistic_cues.json`).
 
 ## Tests
 
@@ -74,12 +62,14 @@ The video covers the problem, revised SOTA, methodology, working PoC, preliminar
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-Tests cover cue rules, cache alignment/compatibility, training-only transforms, the fixed selection grid, exact data auditing, frozen evaluation and presentation artifact alignment. They require no model download. The real-data PoC and verifier provide integration evidence beyond these fixtures.
+Tests cover cue rules, cache alignment, training-only transforms, the selection grid, validation-only training and the overlap audit. They need no model download.
 
-## Scope and interpretation
+## Historical artifacts
 
-This checkpoint runs one main chronological window. A positive C−B point estimate does not establish significance, robustness across months or publisher generalization. April had an earlier pilot evaluation, which must be disclosed. No current model predicts factual truth or observed click rates.
+The presentation checkpoint (one-window pilot of A/B/C on the exact-filtered data) was merged in `9af3073`. Its code can be restored from that commit. Its outputs stay in `results/poc/`, `results/*.json` and `results/frozen/`, and the deck and script in `presentation/`. They keep their original definitions and are not reproduced by the current code.
 
-Other temporal windows, grouped-random diagnostics, four family ablations, paired uncertainty, detailed calibration/error analysis, matched teaser–article context models and external Webis-16 evaluation remain later work. The full project includes zero-shot, few-shot, and LoRA evaluation with Jeff-Qwen3.5. YouTube evaluation is optional. Historical results and snapshots under `results/` retain their original definitions; reproducing those hash-frozen experiments requires their recorded historical code/configuration, rather than the current cue extractor.
+## Scope
+
+This repository does not predict factual truth or click counts. Planned work beyond the current code: temporal windows and grouped-random runs for all systems, four family ablations, paired uncertainty, calibration and error analysis, DistilBERT, matched teaser–article context models, Jeff-Qwen3.5 (zero-shot, few-shot, LoRA) and Webis-16 scoring. YouTube evaluation is optional. April 2017 was scored in earlier pilots and is not a fresh blind test.
 
 Course repository: [grant-TraDA/NLP-2026W](https://github.com/grant-TraDA/NLP-2026W), GNU GPL v3. Team: Igor Kołodziej, Hubert Kowalski, Adam Kaniasty and Mateusz Iwaniuk. Supervisor: Anna Wróblewska.

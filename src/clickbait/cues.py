@@ -10,7 +10,6 @@ import pandas as pd
 
 from clickbait.config import repo_root
 
-CUE_SPECIFICATION = "mechanism_cues"
 WORD_RE = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)*|[0-9]+")
 CUE_NAMES = [
     "initial_unresolved_pointer", "indefinite_referent_density", "delayed_revelation_frame",

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import f1_score
 from sklearn.preprocessing import StandardScaler
 
@@ -19,7 +20,7 @@ from clickbait.metrics import evaluate_split
 from clickbait.models.neural import train_neural_validation
 from clickbait.splits import SplitManifest, write_manifest
 from clickbait.tuning import fit_lr, make_lr
-from scripts import train_neural, train_system_a
+from scripts import train_validation
 
 
 class TrainingTests(unittest.TestCase):
@@ -53,8 +54,8 @@ class TrainingTests(unittest.TestCase):
             self.posts.iloc[self.val_positions]["post_id"].tolist(),
             ["unavailable-test-0", "unavailable-test-1"], {},
         )
-        write_manifest(self.manifest, self.root / "splits")
-        self.source = self.root / "data" / "processed" / "posts.parquet"
+        write_manifest(self.manifest, self.root / self.cfg["paths"]["splits"])
+        self.source = self.root / self.cfg["paths"]["data_processed"] / "posts.parquet"
         self.source.parent.mkdir(parents=True)
         self.posts.iloc[rng.permutation(52)].to_parquet(self.source, index=False)
         self.cache_dir = self.root / "cache" / "embeddings"
@@ -62,22 +63,22 @@ class TrainingTests(unittest.TestCase):
         save_embeddings(self.cache_dir, self.posts.iloc[order], self.vectors[order], encoding_spec(self.cfg))
         (self.root / "uv.lock").write_text("fixture lock\n")
 
-    def run_neural(self, system):
+    def run_script(self, system):
         with (
-            patch.object(train_neural, "repo_root", return_value=self.root),
-            patch.object(train_neural, "load_config", return_value=self.cfg),
-            patch("sys.argv", ["scripts/train_neural.py", "--system", system, "--split", "fixture"]),
-            patch.object(train_neural.subprocess, "check_output", side_effect=["fixture-revision\n", ""]),
+            patch.object(train_validation, "repo_root", return_value=self.root),
+            patch.object(train_validation, "load_config", return_value=self.cfg),
+            patch("sys.argv", ["scripts/train_validation.py", "--system", system, "--split", "fixture"]),
+            patch.object(train_validation.subprocess, "check_output", side_effect=["fixture-revision\n", ""]),
             redirect_stdout(io.StringIO()),
         ):
-            train_neural.main()
+            train_validation.main()
 
     def test_b_exports_reproduce_validation_without_test_data(self):
         with (
             patch("clickbait.tuning.fit_lr", wraps=fit_lr) as search_fit,
             patch("clickbait.models.neural.fit_lr", wraps=fit_lr) as final_fit,
         ):
-            self.run_neural("B")
+            self.run_script("B")
         self.assertEqual(search_fit.call_count, 3)
         final_fit.assert_called_once()
         x_train = self.vectors[self.train_positions].astype(np.float64)
@@ -119,7 +120,7 @@ class TrainingTests(unittest.TestCase):
             patch("clickbait.tuning.fit_lr", wraps=fit_lr) as search_fit,
             patch("clickbait.models.neural.fit_lr", wraps=fit_lr) as final_fit,
         ):
-            self.run_neural("C")
+            self.run_script("C")
 
         summary = json.loads((self.root / "results" / "system_c_fixture_validation.json").read_text())
         self.assertEqual(summary["system"], "C")
@@ -172,12 +173,28 @@ class TrainingTests(unittest.TestCase):
         ))
         self.assertEqual(summary["validation"]["macro_f1"], summary["tuning"]["validation_macro_f1_at_best_C"])
 
+    def test_a_exports_use_train_only_vocabulary_and_validation_only(self):
+        self.run_script("A")
+        summary = json.loads((self.root / "results" / "system_a_fixture_validation.json").read_text())
+        self.assertEqual((summary["n_train"], summary["n_val"]), (40, 12))
+        self.assertEqual(summary["evaluation_partition"], "val")
+        self.assertNotIn("test", summary)
+        self.assertEqual(len(summary["tuning"]["candidates"]), 3)
+        self.assertEqual(summary["validation"]["macro_f1"], summary["tuning"]["validation_macro_f1_at_best_C"])
+        with (self.root / summary["artifacts"]["model"]).open("rb") as f:
+            model = pickle.load(f)
+        train_text = self.posts.iloc[self.train_positions]["post_text"]
+        vocabulary = model.named_steps["tfidf"].transformer_list[0][1].vocabulary_
+        self.assertEqual(set(vocabulary), set(TfidfVectorizer(ngram_range=(1, 2), min_df=2).fit(train_text).vocabulary_))
+        predictions = pd.read_parquet(self.root / summary["artifacts"]["validation_predictions"])
+        self.assertEqual(predictions["post_id"].tolist(), self.manifest.val_ids)
+
     def test_neural_failure_saves_diagnostics_without_success_artifacts(self):
         self.cfg["logistic_regression"]["max_iter"] = 1
-        for system in ("B", "C"):
+        for system in ("A", "B", "C"):
             with self.subTest(system=system):
                 with self.assertRaisesRegex(SystemExit, "search aborted; details:"):
-                    self.run_neural(system)
+                    self.run_script(system)
                 results = self.root / "results"
                 run_dir = results / "runs" / f"{system.lower()}_fixture_validation"
                 failure = json.loads((run_dir / "tuning_failure.json").read_text())
@@ -197,27 +214,6 @@ class TrainingTests(unittest.TestCase):
                     self.posts.iloc[self.train_positions], self.posts.iloc[self.val_positions],
                     self.cache_dir, self.cfg, system,
                 )
-
-    def test_a_caller_accepts_tuning_history(self):
-        test_posts = pd.DataFrame({
-            "post_id": self.manifest.test_ids,
-            "post_text": ["Ordinary council report", "YOU will love these 12 facts!"],
-            "label": [0, 1],
-        })
-        pd.concat([self.posts, test_posts]).to_parquet(self.source, index=False)
-        with (
-            patch.object(train_system_a, "repo_root", return_value=self.root),
-            patch.object(train_system_a, "load_config", return_value=self.cfg),
-            patch("sys.argv", ["scripts/train_system_a.py", "--split", "fixture"]),
-            redirect_stdout(io.StringIO()),
-        ):
-            train_system_a.main()
-        summary = json.loads((self.root / "results" / "system_a_fixture.json").read_text())
-        self.assertEqual(summary["system"], "A")
-        self.assertEqual(summary["n_train"], 40)
-        self.assertEqual(len(summary["tuning"]["candidates"]), 3)
-        self.assertTrue(all(row["converged"] for row in summary["tuning"]["candidates"]))
-        self.assertEqual(summary["validation"]["macro_f1"], summary["tuning"]["validation_macro_f1_at_best_C"])
 
 
 if __name__ == "__main__":
