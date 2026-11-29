@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 from clickbait.config import load_config, repo_root
 from clickbait.embeddings import encoding_spec, load_embeddings, save_embeddings, validate_split_coverage
+from clickbait.metrics import hardware_and_memory
 from clickbait.splits import load_manifest
 
 
@@ -176,10 +177,14 @@ def main() -> None:
     save_embeddings(output, posts, vectors, metadata)
     np.testing.assert_array_equal(load_embeddings(output, posts, cfg), vectors)
     save_reload_seconds = time.perf_counter() - start
+    runtime = hardware_and_memory()
     summary = json.loads((output / "meta.json").read_text(encoding="utf-8"))
     summary["timing_seconds"]["save_and_reload"] = save_reload_seconds
     summary["archive_bytes"] = (output / "embeddings.npz").stat().st_size
-    summary_path = root / cfg["paths"]["results"] / "embedding_cache.json"
+    summary["peak_rss_bytes"] = runtime["peak_rss_bytes"]
+    summary["hardware"] = runtime["hardware"]
+    summary["measurement"] = {"peak_rss": "process-wide high-water host RSS for embedding cache build"}
+    summary_path = root / "results" / "embedding_cache.json"
     if args.sample_size is not None:
         summary_path = output / "summary.json"
     summary_path.parent.mkdir(parents=True, exist_ok=True)
