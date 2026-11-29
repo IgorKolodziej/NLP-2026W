@@ -202,3 +202,55 @@ def load_manifest(path: Path) -> SplitManifest:
         test_ids=list(data["test_ids"]),
         metadata=dict(data["metadata"]),
     )
+
+
+def group_majority_split(
+    groups: pd.DataFrame, shares: dict[str, float], seed: int
+) -> dict[str, str]:
+    """Assign whole groups to train/val/test, stratified by majority label (ties go to class 0)."""
+    rng = np.random.default_rng(seed)
+    assignment: dict[str, str] = {}
+    for label in (0, 1):
+        sub = groups[groups["group_label"] == label].sort_values("group_id")
+        order = rng.permutation(len(sub))
+        total = int(sub["n_rows"].sum())
+        target = {"train": shares["train"] * total, "val": shares["val"] * total}
+        filled = {"train": 0, "val": 0, "test": 0}
+        for gid, n in zip(sub["group_id"].to_numpy()[order], sub["n_rows"].to_numpy()[order], strict=True):
+            part = "train" if filled["train"] < target["train"] else "val" if filled["val"] < target["val"] else "test"
+            assignment[gid] = part
+            filled[part] += int(n)
+    return assignment
+
+
+def grouped_random_manifest_v5(
+    name: str, df: pd.DataFrame, seed: int, shares: dict[str, float]
+) -> SplitManifest:
+    """Grouped random split on the audited group_id column, targeting the given row shares."""
+    agg = df.groupby("group_id").agg(n_rows=("label", "size"), n_pos=("label", "sum")).reset_index()
+    agg["group_label"] = (agg["n_pos"] * 2 > agg["n_rows"]).astype(int)
+    assignment = group_majority_split(agg, shares, seed)
+    part = df["group_id"].map(assignment)
+    ids = {p: df.loc[part == p, "post_id"].tolist() for p in ("train", "val", "test")}
+    group_counts = {p: int(agg["group_id"].map(assignment).eq(p).sum()) for p in ids}
+    meta = {
+        "seed": seed,
+        "group_key": "group_id",
+        "target_shares": shares,
+        "n_groups": len(agg),
+        "train_groups": group_counts["train"],
+        "val_groups": group_counts["val"],
+        "test_groups": group_counts["test"],
+        "train": partition_stats(ids["train"], df),
+        "val": partition_stats(ids["val"], df),
+        "test": partition_stats(ids["test"], df),
+    }
+    return SplitManifest(name, "random_grouped", ids["train"], ids["val"], ids["test"], meta)
+
+
+def add_group_ids(manifest: SplitManifest, df: pd.DataFrame) -> SplitManifest:
+    """Attach the opaque group key of every manifest row to the metadata."""
+    keys = df.set_index("post_id")["group_id"]
+    all_ids = manifest.train_ids + manifest.val_ids + manifest.test_ids
+    meta = {**manifest.metadata, "group_ids": {i: keys[i] for i in all_ids}}
+    return SplitManifest(manifest.name, manifest.split_type, manifest.train_ids, manifest.val_ids, manifest.test_ids, meta)
