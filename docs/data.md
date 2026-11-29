@@ -1,34 +1,32 @@
 # Webis-Clickbait-17 (training release)
 
-Source: Zenodo record [5530410](https://zenodo.org/records/5530410), file `clickbait17-train-170630.zip` (CC BY 4.0). After unzip, labelled JSONL lives under `clickbait17-validation-170630/`; we copy `instances.jsonl` and `truth.jsonl` to `data/raw/`.
+Source: Zenodo record [5530410](https://zenodo.org/records/5530410), file `clickbait17-train-170630.zip` (CC BY 4.0). After unzip, labelled JSONL lives under `clickbait17-validation-170630/`; `instances.jsonl` and `truth.jsonl` are copied to `data/raw/`.
 
 ## Join
 
 - **Instances** (`instances.jsonl`): `id`, `postText` (list of strings), `postTimestamp`, `targetTitle`, `targetParagraphs`, …
-- **Truth** (`truth.jsonl`): `id`, `truthClass` (`clickbait` / `no_clickbait`), `truthJudgments`, …
-- Join on `id` (row order differs between files).
+- **Truth** (`truth.jsonl`): `id`, `truthClass` (`clickbait` / `no_clickbait`), `truthJudgments`, `truthMean`, …
+- Join on `id` after checking that IDs are unique and both files cover the same set (`src/clickbait/dataset.py`).
 
-## Cleaning (see `src/clickbait/dataset.py`)
+The target is the released `truthClass`, which agrees on all 19,538 public rows with the majority of the five ratings after mapping 0 and 1/3 to negative and 2/3 and 1 to positive. `truthJudgments` and `truthMean` are kept for error analysis.
 
-1. Drop rows with empty teaser text after normalizing `postText`.
-2. **Teaser dedupe:** normalize teaser (lowercase, collapse whitespace); keep the row with the **earliest** `postTimestamp`.
-3. **Article overlap:** `article_group_key` = normalized `targetTitle`, or the instance `id` if the title is empty. Keep the **earliest** post per `article_group_key` so no normalized title group crosses splits. Titles are a proxy for article identity: one article with different titles may remain, while distinct articles with the same title may be merged.
+## Cleaning and audit
+
+Cleaning, overlap screening, audited manifests and the Webis-16 check are produced by one command and documented in [audit.md](audit.md).
+
+1. Drop rows with an empty teaser after whitespace normalization (54).
+2. Keep the earliest of repeated normalized teasers (411), ordering by timestamp and then post ID.
+3. Keep the earliest post per normalized article title (391 repeated titles), with the post ID as fallback key for missing titles.
+
+This leaves 18,682 posts (4,448 positive). The audit then flags later-month members of confirmed duplicate groups (`boundary_excluded`) so that no window has a confirmed cross-boundary repeat. Normalized titles are a conservative proxy for article identity. Publisher IDs and article URLs are not in the archive.
 
 ## Splits
 
-- **Temporal:** calendar month from `postTimestamp` (UTC). Three expanding train windows; main manifest `temporal_main` = train Dec–Feb, val Mar, test Apr 2017.
-- **Random grouped:** group key = `article_group_key` (same as cleaning); stratified 70/15/15 train/val/test; seeds 42, 43, 44. No group crosses partitions.
+Manifests live in `data/splits_v5/` and carry IDs, partition assignments and opaque group keys.
 
-The immediate PoC uses only `temporal_main`. Existing random manifests are historical diagnostics, not newly rerun results. The full plan replaces their ratios with the main temporal proportions and uses majority group labels.
+- **Temporal (UTC calendar months):** `temporal_w1_dec_jan_feb`, `temporal_w2_decjan_feb_mar`, and the main window `temporal_main` (train Dec–Feb, validation Mar, test Apr 2017). Each test month needs at least 1,000 rows after the audit.
+- **Grouped random:** `random_grouped_seed42`, `_seed43`, `_seed44`. Whole groups (normalized title, merged by confirmed duplicate links) go to one partition, stratified by group majority label with ties to class 0, targeting the W3 shares.
 
-The v5 audit (approximate and cross-corpus overlap, audited manifests) is described in [audit.md](audit.md).
+## Other corpora
 
-## PoC audit
-
-`scripts/run_poc.py` validates unique raw IDs and matching instance/truth ID sets, rebuilds the existing cleaning policy, and compares its retained IDs/text/labels with the processed pilot. Its ID-only `exclusion_ledger.csv` records each row's stage, reason and representative. The verified stages are 19,538 raw, 54 empty removals, 411 repeated-teaser removals, 391 repeated-title removals, and 18,682 retained (4,448 positive).
-
-Main-window checks validate disjoint IDs, exact normalized teaser/title overlap, expected months and minimum April test size 1,000. These do not certify near-duplicate or publisher independence. Cross-corpus auditing and development-reviewed near-duplicate thresholds belong to later experiments.
-
-The official published `truthClass` is the training target. The proposal documents its five-annotator construction; no `truthMean` threshold replaces it. `truthJudgments` support interpretation of disagreement. The raw loader also retains `truthMean` and paragraphs for later work, while the existing processed pilot is kept unchanged for this teaser-only checkpoint.
-
-The official additional Webis-17 challenge test is restricted through TIRA and is not used. Webis-16 is publicly available from Zenodo record 3251557 (CC BY 4.0), but schema compatibility and external evaluation are deferred for this presentation checkpoint. No new personal-data collection or profile enrichment occurs; posts can contain names/handles/links, so exported examples remain corpus-attributed illustrative records.
+The official additional Webis-17 challenge test is restricted through TIRA and is not used. Webis-16 (Zenodo record 3251557, CC BY 4.0) is staged and overlap-checked by the audit for descriptive comparison and external scoring. No new personal data is collected or enriched. Posts can contain names, handles and links, so exported examples remain corpus-attributed illustrative records.

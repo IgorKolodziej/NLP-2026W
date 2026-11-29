@@ -4,7 +4,7 @@
 
 ## Current baseline and completed work
 
-The presentation checkpoint was delivered on `feat/poc` and merged in `9af3073`, which is in the local `origin/main` history. The original [v2 proposal](nlp_proposal_v2.tex) and [v4.1 proposal](NLP_Proposal_v4-1.tex) document earlier decisions. Continue from the merged checkpoint and include the v5 proposal and relocated course documents in the next project work.
+The presentation checkpoint was delivered on `feat/poc` and merged in `9af3073`, which is in the local `origin/main` history. The original [v2 proposal](nlp_proposal_v2.tex) and [v4.1 proposal](NLP_Proposal_v4-1.tex) document earlier decisions. Continue from the merged checkpoint and include the v5 proposal and relocated course documents in the next project work. The pilot-only code has since been removed; `src/clickbait/` and `configs/experiment.yaml` now target the v5 data and manifests, and the checkpoint can be restored from `9af3073`. Its artifacts stay under `results/` and `presentation/`.
 
 | Contributor | Completed work and evidence |
 |---|---|
@@ -31,14 +31,20 @@ Both pilots used 3,580 April posts and exposed April outcomes. March was used fo
 - [x] P5 — Monthly and result figures, confusion matrices, and five illustrative predictions. [Artifact index](../results/poc/main/artifacts/artifact_manifest.json)
 - [x] P6 — Rendered deck and timed two-presenter script. Confirm video submission separately from the repository evidence. [Presentation instructions](../presentation/README.md)
 
+### Post-checkpoint cleanup and audit
+
+- [x] C1 — Removed the pilot runner, pilot audit and artifact code, the legacy loader and 70/15/15 splitter, the old processed table and manifests, and unused lexicon files. Config now points to `data/processed_v5`, `data/splits_v5` and `results/validation`. A, B and C share `scripts/train_validation.py` (validation only, no test scoring). Appendix A conformance of `cues.py` was checked.
+- [x] C2 — Built the v5 audit: cleaned table with paragraphs and annotator fields, frozen overlap policy, audited W1/W2/W3 and grouped-random manifests, Webis-16 check. Run `scripts/build_audit.py`; see [audit.md](audit.md). Test months are eligible; W3 is 11,182 / 3,918 / 3,579.
+- [ ] V1 — Adam and Igor verify the audit: review the December–January pairs and thresholds in `configs/overlap_policy_v5.json`, the uncertain pairs, and the three Webis-16 rows excluded only by the generic title "CNNgo". Changed thresholds mean one rebuild and a rerun of dependent results. The body-candidate recall check against a looser search is not complete.
+
 The checkpoint source files, configuration, and committed data and manifest hashes match `d9a3e38`. The `git_revision` in its run record predates that commit. Match the recorded input hashes when reproducing the checkpoint. [Pilot protocol](../results/poc/main/protocol.json)
 
 ## Start here — Phase 2 due 2 December
 
 **Hubert owns the Phase 2 package.** Mateusz runs the PoC and owns the evaluation evidence. Adam supplies data and the audit. Igor checks model, cache, and run provenance. These steps can proceed in parallel where inputs are available.
 
-1. **Restore local reproduction inputs.** Adam stages the public Webis-17 JSONL files from the same licensed release and checks their hashes against the pilot. The reviewed checkout has the processed table and shared cache, with the raw JSONL files and fitted presentation models absent locally. Igor checks the cache against the pilot and helps Mateusz stage the saved models or regenerate them in a fresh run. [README data and cache instructions](../README.md#data) · [Cache summary](../results/embedding_cache.json) · [CPU measurement](../results/embedding_cache_time.txt)
-2. **Reproduce a result from the README.** Mateusz uses the checkpoint source and configuration on the existing `temporal_main` pilot data. Record the fresh run's results, hardware, package versions, and thread limits. Save a fresh run directory and verify the saved models and predictions. Any reported differences belong to the run and environment that produced them. [README reproduction instructions](../README.md#reproduce-one-poc-result)
+1. **Verify the audit and stage inputs.** Adam and Igor complete V1. Adam checks the raw JSONL hashes against the pilot, and Igor checks the shared MiniLM cache against the audited table (the cache covers the same 18,682 posts). [README data and cache instructions](../README.md#data-and-audit) · [Audit](audit.md) · [Cache summary](../results/embedding_cache.json) · [CPU measurement](../results/embedding_cache_time.txt)
+2. **Produce the Phase 2 result from the README.** Phase 2 uses the audited W3 manifest. Task 7 adds the frozen test-scoring runner on top of `scripts/train_validation.py`. Record the fresh run's results, hardware, package versions, and thread limits, and verify the saved models and predictions. Any reported differences belong to the run and environment that produced them. [README validation runs](../README.md#validation-runs)
 3. **Complete the EDA notebook.** Mateusz uses the existing ledger and exact audit to report counts, class and length distributions, duplicates, and leakage across the pilot boundaries. Adam supplies Webis-16 and the descriptive comparison inputs or documents the specific local obstacle. Label what the pilot audit checked and which approximate and cross-corpus checks are pending. Task 3 gives the notebook acceptance criteria.
 4. **Assemble the Phase 2 submission.** Hubert coordinates the updated report, revised literature presentation, EDA notebook, source and one reproducible result in the course merge request. Include measured training and inference time, hardware, and peak memory. Explain the one-window PoC scope and give settings for the full experiment plan. Quote and answer every supervisor remark and meeting #8 question as fixed, rejected, or deferred, with checkable report locations. Include the completed-work contribution table, LLM-use declaration, and data statement. Use the original milestone folder `Kolodziej_Kowalski_Kaniasty_Iwaniuk`. [Project rules](<../course-rules/Project rules 2026-27.docx>) · [Assessment criteria](<../course-rules/Assessment criteria 2026-27.docx>) · [Reviewer feedback](nlp-proposal-feedback.md) · [Audience questions](project-presentation-questions.txt)
 
@@ -47,12 +53,14 @@ Run from the repository root after staging the inputs. Use a fresh output basena
 ```bash
 uv sync --locked
 uv run --locked python scripts/smoke_config.py
+uv run --locked python scripts/build_audit.py --verify
 uv run --locked python scripts/cache_embeddings.py --check
-uv run --locked python scripts/run_poc.py --output results/poc/phase2
-uv run --locked python scripts/run_poc.py --verify results/poc/phase2
+uv run --locked python scripts/train_validation.py --system A --split temporal_main
 ```
 
-The Phase 2 PoC covers W3 A/B/C and reports point estimates. Complete the final duplicate audit and manifests before the full suite. The other windows, grouped-random diagnostics, inference on paired effects, ablations, DistilBERT, context, and all three Jeff runs belong to the full project.
+Systems B and C use the same command with `--system B` and `--system C`. The frozen test-scoring command is added in Task 7.
+
+The Phase 2 PoC covers W3 A/B/C on the audited data and reports point estimates. Apply any changes from V1 before the full suite. The other windows, grouped-random diagnostics, inference on paired effects, ablations, DistilBERT, context, and all three Jeff runs belong to the full project.
 
 ## Scientific contract
 
@@ -80,10 +88,10 @@ Document the cue sources, development data consulted, rule-file hash, and both A
 
 Each checkbox covers v5 acceptance. Completed pilot evidence is listed above. Mark a task complete when its remaining outputs meet the criteria below and are merged.
 
-- [ ] **Task 1** — Scope pilot and final settings, documentation, and provenance (Hubert, Adam review).
-- [ ] **Task 2** — Extend the existing ledger and splits to audited v5 data and manifests (Adam, Igor review).
+- [x] **Task 1** — Scope pilot and final settings, documentation, and provenance (Hubert, Adam review).
+- [ ] **Task 2** — Extend the existing ledger and splits to audited v5 data and manifests (Adam, Igor review). Built (C2); open until V1.
 - [ ] **Task 3** — Deliver the Phase 2 EDA notebook and refresh its final split/context summaries (Mateusz, Adam support).
-- [ ] **Task 4** — Verify Appendix A and share the current System A training path (Hubert, Adam review).
+- [ ] **Task 4** — Verify Appendix A and share the current System A training path (Hubert, Adam review). Cues verified and A shares the validation trainer; frozen test scoring comes with Task 7.
 - [ ] **Task 5** — Validate reuse of the completed MiniLM cache against the final inputs (Igor, Mateusz review).
 - [ ] **Task 6** — Reuse the existing B/C trainer on audited manifests with frozen scoring (Igor, Mateusz review).
 - [ ] **Task 7** — Reuse the merged runner for Phase 2 evidence and verify the reported pilot (Mateusz, Igor review).
@@ -98,7 +106,7 @@ The Phase 2 path uses the merged pilot and Tasks 3 and 7 with Adam's data inputs
 ### Webis-17 and overlap audit
 
 1. Use the public `clickbait17-train-170630.zip` archive and validate matching unique IDs before joining instances and truth. The 18,979-post challenge test is restricted and excluded. Preserve teaser case in model inputs and use UTC timestamps.
-2. The recorded exact-cleaning stages are 19,538 raw, 54 empty teasers, 411 repeated teasers, 391 repeated normalized titles, and 18,682 retained (4,448 positive). Retain each excluded ID, stage, reason, and representative. For v5 use timestamp then post ID as the deterministic order. Treat normalized title as a conservative article proxy and report any changes to eligible row counts. [Pilot ledger](../results/poc/main/exclusion_ledger.csv) · [Processed pilot statistics](../data/processed/dataset_stats.json)
+2. The recorded exact-cleaning stages are 19,538 raw, 54 empty teasers, 411 repeated teasers, 391 repeated normalized titles, and 18,682 retained (4,448 positive). Retain each excluded ID, stage, reason, and representative. For v5 use timestamp then post ID as the deterministic order. Treat normalized title as a conservative article proxy and report any changes to eligible row counts. [Ledger](../results/audit/exclusion_ledger.csv) · [Audit summary](../results/audit/audit_summary.json) · [Pilot ledger](../results/poc/main/exclusion_ledger.csv)
 3. For every partition boundary and external comparison check IDs and case/whitespace-normalized teaser, title, and available body hashes. Also check teasers with web addresses removed across corpora. Use character five-gram Jaccard similarity on teasers, titles, and bodies for approximate matches. Require corroboration from an available stable article ID, exact body match, or substantial shared body text to treat a near match as the same article. Similar coverage of the same event is insufficient.
 4. Adam reviews December–January candidates with Igor and records the candidate retrieval method, thresholds, evidence for corroboration, treatment of uncertain pairs, and handling of repeats within a partition. Freeze the policy and review sample before screening later months. Log uncertain pairs. Exclude confirmed repeats across chronological boundaries from the later partition, retaining the earliest occurrence. Exclude confirmed external overlaps from the external corpus with the Webis-17 training rows fixed.
 5. Save audit counts per boundary, rule and data checksums, and manifests containing IDs, assignments, and opaque group keys. Keep raw data and large caches in documented shared or local storage.
@@ -125,7 +133,7 @@ For grouped-random diagnostics use the exact-cleaned pool, seeds 42, 43, and 44,
 
 ## Task 1 — Configuration and protocol records
 
-**Hubert implements. Adam reviews.** The locked scaffold and fixed LR grid already work. The current YAML and manifests still carry 70/15/15 random proportions and pilot status. The PoC verifier hashes the existing config, inputs, source, and models.
+**Hubert implements. Adam reviews.** **Done.** The locked scaffold and fixed LR grid work. The YAML now carries only v5 paths and settings, the 70/15/15 random proportions and pilot status are gone, and the pilot verifier was removed with the pilot code.
 
 - Put final data, manifests, caches, and result paths behind explicit configuration and keep pilot runs reproducible using their recorded inputs and source. Reuse the current configuration loader, run outputs, and hash checks. When different paths or settings are needed, pass them through the entry points and store them in the run record. Use fresh run IDs so pilot outputs and historical models remain available.
 - Document the stage and data, cue, and protocol versions used by each command. Align README, data and split documentation as changes land. Repair root-level references to `docs/PLAN.md` and the `course-rules/` paths.
@@ -134,9 +142,9 @@ For grouped-random diagnostics use the exact-cleaned pool, seeds 42, 43, and 44,
 
 ## Task 2 — Reconcile, audit, and freeze manifests
 
-**Adam implements. Igor reviews. Hubert supports the loader and splitter.** The raw join already retains `truthMean` and article paragraphs. The existing cleaned table drops them. Cleaning and ledger generation currently repeat the deduplication rules. The legacy splitter uses the largest label in a group and the old ratios, and `audit_main` handles the main pilot months.
+**Adam implements. Igor reviews. Hubert supports the loader and splitter.** **Built; verification (V1) pending.** `audit_clean.py` produces the cleaned rows and the ledger in one pass and keeps paragraphs and annotator fields. `splits.py` builds audited temporal and grouped-random manifests with majority-label stratification. The remaining bullets describe what the build covers.
 
-- Extend the loader and pilot audit so the v5 processed table retains article paragraphs and annotator fields. Reuse the raw join, validation, cleaning keys, and pilot ledger rules. Share the exact filtering logic between v5 processed rows and the ledger, including deterministic tie-breaking. [Dataset loader](../src/clickbait/dataset.py) · [Pilot audit](../src/clickbait/poc_data.py)
+- Extend the loader and pilot audit so the v5 processed table retains article paragraphs and annotator fields. Reuse the raw join, validation, cleaning keys, and pilot ledger rules. Share the exact filtering logic between v5 processed rows and the ledger, including deterministic tie-breaking. [Dataset loader](../src/clickbait/dataset.py) · [Audit cleaning](../src/clickbait/audit_clean.py)
 - Add the audited duplicate groups and boundary exclusions to [the split generator](../src/clickbait/splits.py). Reuse manifest I/O. Generate distinct audited outputs, compute grouped-random proportions from final W3, and report achieved sizes and overlap counts. Expose audit and eligibility outcomes to the suite and EDA.
 - Stage Webis-16 for the descriptive check in Task 3 and use the same applicable overlap checks for any external scoring in Task 10.
 
@@ -154,7 +162,7 @@ For the final refresh, include audited sizes and class balance by month and part
 
 **Hubert implements. Adam reviews.** The checkpoint already has [the twelve-cue extractor](../src/clickbait/cues.py), [exact lexicons](../resources/linguistic_cues.json), System A, and fixed-grid tests. Verify the four families, column order, Unicode and token boundaries, numbered promises, punctuation, and anchor rules against v5 Appendix A. Record rule sources and hashes. Reuse these features wherever conformance holds.
 
-The standalone `train_system_a.py` still scores test data in its training command, and the PoC contains a separate A trainer. Share the existing train/validation fitting between those paths and the full suite. Keep test scoring on explicitly frozen artifacts. Reuse the vectorizer for A_ctx and the same grid selector for context models and ablations. [Fixed-grid selector](../src/clickbait/tuning.py)
+A, B and C now share `scripts/train_validation.py`, which fits on training rows and scores validation only. Add test scoring on explicitly frozen artifacts (Task 7) and reuse the same fitting in the full suite. Reuse the vectorizer for A_ctx and the same grid selector for context models and ablations. [Fixed-grid selector](../src/clickbait/tuning.py)
 
 **Done when** Appendix A's rule order and edge cases agree with the implemented features and all A paths use the same train-only transforms, grid, and frozen evaluation procedure.
 
@@ -174,7 +182,7 @@ Use Appendix C's pinned revision, batch size 32, 256 wordpieces, and normalized 
 
 ## Task 7 — Reproduce the Phase 2 A/B/C PoC
 
-**Mateusz runs and assembles evidence. Igor verifies protocol and outputs. Hubert owns submission.** The [runner](../scripts/run_poc.py) already trains, saves, and verifies the pilot. Use the commands in the Phase 2 section and the existing [pilot metrics and figures](../results/poc/main/summary.json). Keep the current W3 exact-filtered population labelled as pilot. Use a fresh run and record its own input hashes and measured cost.
+**Mateusz runs and assembles evidence. Igor verifies protocol and outputs. Hubert owns submission.** The pilot runner was removed in the cleanup (restorable from `9af3073`). Build the frozen test-scoring and verification step on `scripts/train_validation.py` and the audited W3 manifest, and compare with the [pilot metrics](../results/poc/main/summary.json), which keep their pilot population. Use a fresh run and record its own input hashes and measured cost.
 
 **Done when** a README-only run yields a verifiable real-data A/B/C result with the split, population, macro-F₁, C−B, and measured cost, and the reported outputs match that run. Collect the Phase 2 EDA and rebuttal separately through the milestone checklist.
 
@@ -217,7 +225,7 @@ If resources permit, run the equal-size, class-matched December versus February 
 | 4–18 November | Igor | Source and feedback audit, PoC and cue specification, mid-term presentation materials. |
 | 19–25 November | Adam | Monthly EDA, pilot ledger and article checks, and individual meeting #8 Q&A. |
 | 26 November–2 December | Hubert | Phase 2 package using the W3 A/B/C pilot. |
-| 3–9 December | Adam | Frozen duplicate policy and final split manifests. |
+| 3–9 December | Adam | Verification of the audit policy and manifests (build done, V1). |
 | 10–16 December | Igor | Temporal and grouped-random A/B/C runs and W3 DistilBERT. |
 | 17–23 December | Mateusz | Family ablations, primary uncertainty, calibration, and errors. |
 | 24–30 December | Igor | Matched context and all three Jeff variants. Adam owns the external evaluation check. |

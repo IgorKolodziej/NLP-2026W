@@ -1,6 +1,6 @@
 # v5 overlap audit
 
-Builds the audited Webis-17 table, boundary exclusions, W1/W2/W3 and grouped-random manifests, and the Webis-16 overlap check. The pilot files (`data/processed/`, `splits/`, `results/poc/`) are not touched.
+Builds the audited Webis-17 table, boundary exclusions, W1/W2/W3 and grouped-random manifests, and the Webis-16 overlap check.
 
 ## Run
 

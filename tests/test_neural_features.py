@@ -52,7 +52,7 @@ class NeuralFeatureTests(unittest.TestCase):
         expected = [0, 0, 0, 1 / 3, 0, 0, 0, 0, 0, 0, 2 / 12, 0]
         np.testing.assert_allclose(c[0, EMBEDDING_DIM:], expected)
 
-    def test_phrase_boundaries_replace_legacy_substrings(self):
+    def test_phrases_match_on_word_boundaries(self):
         cues = cues_matrix(pd.Series(["find out why", "find out whysoever", "you won't believe"]))
         np.testing.assert_array_equal(cues[:, 2], [1, 0, 1])
 

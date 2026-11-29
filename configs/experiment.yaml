@@ -2,22 +2,14 @@ random_seed: 42
 
 paths:
   data_raw: data/raw
-  data_processed: data/processed
-  splits: splits
+  data_processed: data/processed_v5
+  splits: data/splits_v5
   cache: cache
-  results: results/standalone
+  results: results/validation
 
 webis17:
-  # from clickbait17-train-170630.zip → clickbait17-validation-170630/*.jsonl
   instances: data/raw/instances.jsonl
   truth: data/raw/truth.jsonl
-
-splits:
-  random_seeds: [42, 43, 44]
-  random_ratios:
-    train: 0.7
-    val: 0.15
-    test: 0.15
 
 embedding_model: sentence-transformers/all-MiniLM-L6-v2
 embeddings:
@@ -35,10 +27,6 @@ grid_search:
   scoring: macro_f1
   C: [0.01, 0.1, 1.0, 10.0, 100.0]
   tie_break: smallest_C
-
-protocol:
-  status: pilot
-  min_test_size: 1000
 
 training:
   # select C on validation; final LR fit on train only; test metrics never used for tuning

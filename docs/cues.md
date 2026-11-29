@@ -38,4 +38,4 @@ All cues use `postText` only, with no labels or article content. Fit `StandardSc
 
 An active cue is a proxy, not a proof of clickbait or an explanation of an individual decision. Capitalized-token anchors are deliberately cheaper and less reliable than named-entity recognition. Question hooks, cautious reporting and surprise terms may also occur in ordinary news.
 
-`tests/test_cues.py` covers phrase boundaries, apostrophes/NFKC, empty inputs, positional payoff windows, ellipses, original-case anchors and family/column order. Neural-feature tests check ID alignment, embedding equality and training-only scaling. The earlier length/count cues and legacy lexicon text files are historical; the current extractor reads only `linguistic_cues.json`.
+`tests/test_cues.py` covers phrase boundaries, apostrophes/NFKC, empty inputs, positional payoff windows, ellipses, original-case anchors and family/column order. Neural-feature tests check ID alignment, embedding equality and training-only scaling. The extractor reads only `linguistic_cues.json`.

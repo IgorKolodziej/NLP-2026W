@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the v5 audited data, overlap audit and manifests (separate from the pilot files)."""
+"""Build the v5 audited data, overlap audit and manifests."""
 import argparse
 import json
 import tempfile

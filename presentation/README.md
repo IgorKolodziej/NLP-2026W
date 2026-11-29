@@ -1,3 +1,5 @@
+> Commands below refer to the checkpoint code at commit `9af3073`; the current repository no longer contains `scripts/run_poc.py`.
+
 # Ten-minute mid-term presentation
 
 Open [poc.html](poc.html) to present. Use [speaking_script.md](speaking_script.md) for the exact speech and cues. Edit [poc.qmd](poc.qmd) and [styles.css](styles.css) before rendering again. The full storyboard is in [PLAN.md](PLAN.md).

@@ -24,7 +24,7 @@ from clickbait.splits import load_manifest
 def main() -> None:
     parser = argparse.ArgumentParser(description="Cache frozen MiniLM embeddings for all processed posts.")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
-    parser.add_argument("--sample-size", type=int, help="Encode a training-only pilot instead of the full dataset")
+    parser.add_argument("--sample-size", type=int, help="Encode a training-only sample instead of the full dataset")
     parser.add_argument("--check", action="store_true", help="Validate the saved cache without loading MiniLM")
     parser.add_argument("--local-files-only", action="store_true", help="Use previously downloaded model files")
     args = parser.parse_args()
@@ -44,8 +44,8 @@ def main() -> None:
         manifest = load_manifest(splits_dir / "temporal_main.json")
         train = posts.set_index("post_id").loc[manifest.train_ids].reset_index()
         posts = train.sample(n=args.sample_size, random_state=int(cfg["random_seed"]))
-        output = output / "pilot"
-        scope = "temporal_main/train/pilot"
+        output = output / "sample"
+        scope = "temporal_main/train/sample"
         coverage = {}
     coverage_note = f"; {len(coverage)} split manifests covered" if args.sample_size is None else ""
 
