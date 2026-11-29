@@ -32,7 +32,7 @@ Read this at the start of every conversation. When plan, code, or reports confli
 
 **Immediate delivery:** the presentation PoC on branch `feat/poc`, as scoped in [`PLAN.md`](PLAN.md): one temporal window, A/B/C, exact data checks, basic EDA and slide-ready artifacts. Use plain filenames without proposal-version suffixes. Full robustness/ablations/context/external studies remain later work. April was scored in an earlier pilot; disclose this prior exposure.
 
-**Implementation plan:** [`PLAN.md`](PLAN.md) — phased tasks, executors, human run steps. After finishing a PLAN task (merged work), **update the Progress checkboxes in `PLAN.md`** so team status stays accurate.
+**Implementation plan:** [`docs/PLAN.md`](docs/PLAN.md) — phased tasks, executors, human run steps. After finishing a PLAN task (merged work), **update the Progress checkboxes in `PLAN.md`** so team status stays accurate.
 
 **Authoritative course docs (full detail):**
 
