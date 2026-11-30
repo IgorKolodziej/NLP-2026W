@@ -18,7 +18,8 @@ Use these records when collecting individual Phase 2 contributions. Each member 
 | Webis-17 `temporal_main/test` | A macro-F₁ | B macro-F₁ | C macro-F₁ | Paired C−B |
 |---|---:|---:|---:|---:|
 | v2, original cues and randomized selection | 0.752233 | 0.710541 | 0.737422 | +0.026881 |
-| Presentation pilot, revised cues and fixed grid | 0.747911 | 0.711133 | 0.737411 | +0.026278 |
+| Presentation pilot, revised cues and fixed grid (`n = 3,580`) | 0.747911 | 0.711133 | 0.737411 | +0.026278 |
+| Phase 2 audited v5 (`n = 3,579`, frozen test runner, clean cache) | 0.748610 | 0.712834 | 0.735454 | +0.022621 |
 
 Both pilots used 3,580 April posts and exposed April outcomes. March was used for model selection. The presentation pilot trained on 11,184 December–February posts and validated on 3,918 March posts. Its saved results are preliminary evidence under the exact-filtered pilot protocol. Preserve both sets of artifacts with their settings and hashes. [V2 A](../results/system_a_temporal_main.json) · [V2 B/C results](../results/bc_temporal_main_test.json) · [V2 frozen protocol](../results/frozen/temporal_main/protocol.json) · [V2 paired predictions](../results/bc_temporal_main_test_predictions.parquet) · [Presentation summary](../results/poc/main/summary.json)
 
@@ -35,7 +36,7 @@ Both pilots used 3,580 April posts and exposed April outcomes. March was used fo
 
 - [x] C1 — Removed the pilot runner, pilot audit and artifact code, the legacy loader and 70/15/15 splitter, the old processed table and manifests, and unused lexicon files. Config now points to `data/processed_v5`, `data/splits_v5` and `results/validation`. A, B and C share `scripts/train_validation.py` (validation only, no test scoring). Appendix A conformance of `cues.py` was checked.
 - [x] C2 — Built the v5 audit: cleaned table with paragraphs and annotator fields, frozen overlap policy, audited W1/W2/W3 and grouped-random manifests, Webis-16 check. Run `scripts/build_audit.py`; see [audit.md](audit.md). Test months are eligible; W3 is 11,182 / 3,918 / 3,579.
-- [ ] V1 — Adam and Igor verify the audit: review the December–January pairs and thresholds in `configs/overlap_policy_v5.json`, the uncertain pairs, and the three Webis-16 rows excluded only by the generic title "CNNgo". Changed thresholds mean one rebuild and a rerun of dependent results. The body-candidate recall check against a looser search is not complete.
+- [x] V1 — Adam verified the audit (29 Nov; Igor co-sign optional): raw JSONL & Webis-16 hashes verified, `build_audit.py` reproduced `output_hashes.json` bit-for-bit, 500-probe unsampled Dec–Jan body-recall check missed 0 confirmed/uncertain pairs, and the 3 Webis-17 boundary exclusions (1 genuine + 2 Bleacher Report boilerplate) and 3 Webis-16 `"CNNgo"` generic-title rows were inspected and retained under the frozen conservative policy; see [audit.md](audit.md#v1-verification-29-november-2026).
 
 The checkpoint source files, configuration, and committed data and manifest hashes match `d9a3e38`. The `git_revision` in its run record predates that commit. Match the recorded input hashes when reproducing the checkpoint. [Pilot protocol](../results/poc/main/protocol.json)
 
@@ -56,9 +57,13 @@ uv run --locked python scripts/smoke_config.py
 uv run --locked python scripts/build_audit.py --verify
 uv run --locked python scripts/cache_embeddings.py --check
 uv run --locked python scripts/train_validation.py --system A --split temporal_main
+uv run --locked python scripts/train_validation.py --system B --split temporal_main
+uv run --locked python scripts/train_validation.py --system C --split temporal_main
+uv run --locked python scripts/evaluate_test.py --split temporal_main
+uv run --locked python scripts/evaluate_test.py --split temporal_main --verify
 ```
 
-Systems B and C use the same command with `--system B` and `--system C`. The frozen test-scoring command is added in Task 7.
+The frozen test-scoring runner (`scripts/evaluate_test.py`) verifies input/model hashes and exports `results/test/abc_temporal_main_test.json`.
 
 The Phase 2 PoC covers W3 A/B/C on the audited data and reports point estimates. Apply any changes from V1 before the full suite. The other windows, grouped-random diagnostics, inference on paired effects, ablations, DistilBERT, context, and all three Jeff runs belong to the full project.
 
@@ -89,12 +94,12 @@ Document the cue sources, development data consulted, rule-file hash, and both A
 Each checkbox covers v5 acceptance. Completed pilot evidence is listed above. Mark a task complete when its remaining outputs meet the criteria below and are merged.
 
 - [x] **Task 1** — Scope pilot and final settings, documentation, and provenance (Hubert, Adam review).
-- [ ] **Task 2** — Extend the existing ledger and splits to audited v5 data and manifests (Adam, Igor review). Built (C2); open until V1.
-- [ ] **Task 3** — Deliver the Phase 2 EDA notebook and refresh its final split/context summaries (Mateusz, Adam support).
-- [ ] **Task 4** — Verify Appendix A and share the current System A training path (Hubert, Adam review). Cues verified and A shares the validation trainer; frozen test scoring comes with Task 7.
-- [ ] **Task 5** — Validate reuse of the completed MiniLM cache against the final inputs (Igor, Mateusz review).
-- [ ] **Task 6** — Reuse the existing B/C trainer on audited manifests with frozen scoring (Igor, Mateusz review).
-- [ ] **Task 7** — Reuse the merged runner for Phase 2 evidence and verify the reported pilot (Mateusz, Igor review).
+- [x] **Task 2** — Extend the existing ledger and splits to audited v5 data and manifests (Adam, Igor review). Built (C2) and verified (V1); see [audit.md](audit.md#v1-verification-29-november-2026).
+- [x] **Task 3** — Deliver the Phase 2 EDA notebook and refresh its final split/context summaries (Mateusz, Adam support). Executed `notebooks/eda.ipynb` on audited v5 Webis-17 and Webis-16, exporting `results/eda/eda_summary.json` and figures.
+- [x] **Task 4** — Verify Appendix A and share the current System A training path (Hubert, Adam review). Cues verified; A/B/C share `scripts/train_validation.py` and frozen test scoring (`scripts/evaluate_test.py`).
+- [x] **Task 5** — Validate reuse of the completed MiniLM cache against the final inputs (Igor, Mateusz review). `scripts/cache_embeddings.py --check` verified all 18,682 rows and 6 v5 manifests.
+- [x] **Task 6** — Reuse the existing B/C trainer on audited manifests with frozen scoring (Igor, Mateusz review). Validation models frozen with SHA-256 checks, hardware/peak RSS, and System C cue weights.
+- [x] **Task 7** — Reuse the merged runner for Phase 2 evidence and verify the reported pilot (Mateusz, Igor review). `scripts/evaluate_test.py --split temporal_main` produced `results/test/abc_temporal_main_test.json` and passed `--verify` exact reload check.
 - [ ] **Task 8** — Run the full A/B/C suite, DistilBERT, and matched context (Igor, Mateusz review).
 - [ ] **Task 9** — Deliver ablations, paired uncertainty, drift, calibration, and errors (Mateusz, Hubert review).
 - [ ] **Task 10** — Deliver required Jeff runs, external diagnostics, independent reproduction, and final package (Igor leads final delivery, Adam owns external data and reproduction, Mateusz reviews Jeff).

@@ -6,7 +6,7 @@ English clickbait detection under chronological evaluation on Webis-Clickbait-17
 - **B:** frozen `all-MiniLM-L6-v2` embeddings (384 dimensions) + the same LR family.
 - **C:** B's identical embedding coordinates + twelve train-standardized cues + LR.
 
-All use balanced LR with a shared validation-selected regularization grid. The experiments and deliverables are defined in [docs/report/NLP_Proposal_v5.tex](docs/report/NLP_Proposal_v5.tex); implementation status is tracked in [docs/PLAN.md](docs/PLAN.md).
+All use balanced LR with a shared validation-selected regularization grid. The experiments and deliverables are defined in [docs/report/NLP_Proposal_v5.tex](docs/report/NLP_Proposal_v5.tex).
 
 ## Setup
 
@@ -30,6 +30,8 @@ curl -fL --retry 2 -o data/raw/clickbait17-train-170630.zip \
 unzip -j data/raw/clickbait17-train-170630.zip \
   'clickbait17-validation-170630/instances.jsonl' \
   'clickbait17-validation-170630/truth.jsonl' -d data/raw
+curl -fL --retry 2 -o data/raw/corpus-webis-clickbait-16.zip \
+  https://zenodo.org/api/records/3251557/files/corpus-webis-clickbait-16.zip/content
 uv run --locked python scripts/build_audit.py
 ```
 
@@ -44,15 +46,30 @@ uv run --locked python scripts/cache_embeddings.py --check
 
 The first command downloads the pinned MiniLM revision and writes unit-normalized 384-dimensional vectors and encoding metadata to `cache/embeddings/`. To reuse a shared cache, copy `embeddings.npz` and `meta.json` there and run `--check`. IDs, text fingerprints, encoder settings and archive checksums must agree. `--sample-size 64` runs a small training-only encoding check.
 
-## Validation runs
+## Validation and frozen test runs
 
 ```bash
 uv run --locked python scripts/train_validation.py --system A --split temporal_main
 uv run --locked python scripts/train_validation.py --system B --split temporal_main
 uv run --locked python scripts/train_validation.py --system C --split temporal_main
+uv run --locked python scripts/evaluate_test.py --split temporal_main
+uv run --locked python scripts/evaluate_test.py --split temporal_main --verify
+uv run --locked python scripts/plot_phase2.py
 ```
 
-Each run fits vocabulary, IDF, cue scaler and classifier on the manifest's training rows, selects `C` from `[0.01, 0.1, 1, 10, 100]` by validation macro-F₁ (smallest value on ties), refits on training rows only and scores validation only. Nonconvergence aborts the run. Summaries go to `results/validation/`, fitted models and predictions to the gitignored `results/validation/runs/`. Test scoring is not part of this command.
+Each validation run fits vocabulary, IDF, cue scaler and classifier on the manifest's training rows, selects `C` from `[0.01, 0.1, 1, 10, 100]` by validation macro-F₁ (smallest value on ties), refits on training rows only and scores validation only. Nonconvergence aborts the run. Summaries (including hardware and peak RSS) go to `results/validation/`, fitted models and predictions to the gitignored `results/validation/runs/`.
+
+`scripts/evaluate_test.py` verifies the frozen model, validation-prediction, source, manifest, lockfile and embedding-cache SHA-256 hashes before scoring `manifest.test_ids`, exports paired predictions to `results/test/runs/` and writes `results/test/abc_temporal_main_test.json` (primary point estimates, disagreement counts, supplementary validation-tuned threshold and equalized-scaling diagnostics, timing and peak RSS). `--verify` reloads the frozen models and confirms exact prediction reproduction. `scripts/plot_phase2.py` renders the Phase 2 figures to `results/test/figures/`.
+
+## Exploratory data analysis
+
+Execute [notebooks/eda.ipynb](notebooks/eda.ipynb) after staging `data/processed_v5/`:
+
+```bash
+uv run --locked --with jupyter nbconvert --to notebook --execute --inplace notebooks/eda.ipynb
+```
+
+The notebook cells use only packages pinned in `uv.lock` (`pandas`, `numpy`, `matplotlib`, `pyarrow`). It reproduces the cleaning waterfall, monthly and partition class balance, teaser-length distributions, cross-split leakage audit, Webis-16 comparison (raw and URL-stripped lengths + internal duplicates), context body-length brackets, and exports `results/eda/eda_summary.json` and figures.
 
 Cue definitions: [docs/cues.md](docs/cues.md) (twelve cues in four families, lexicons in `resources/linguistic_cues.json`).
 
@@ -62,7 +79,7 @@ Cue definitions: [docs/cues.md](docs/cues.md) (twelve cues in four families, lex
 uv run --locked python -m unittest discover -s tests -v
 ```
 
-Tests cover cue rules, cache alignment, training-only transforms, the selection grid, validation-only training and the overlap audit. They need no model download.
+Tests cover cue rules, cache alignment, training-only transforms, the selection grid, validation-only training, frozen test scoring and the overlap audit. They need no model download.
 
 ## Historical artifacts
 
