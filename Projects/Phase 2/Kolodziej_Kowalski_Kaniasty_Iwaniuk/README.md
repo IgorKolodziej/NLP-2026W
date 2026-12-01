@@ -35,7 +35,7 @@ curl -fL --retry 2 -o data/raw/corpus-webis-clickbait-16.zip \
 uv run --locked python scripts/build_audit.py
 ```
 
-This generates the cleaned tables, split manifests and overlap audit locally. Training uses December–February, validation uses March, and the main test uses April 2017.
+The frozen split manifests are tracked in `data/splits_v5/`. The audit command regenerates the cleaned tables, manifests and overlap audit locally. Training uses December–February, validation uses March, and the main test uses April 2017.
 
 ## Train and evaluate
 
@@ -60,7 +60,7 @@ The [recorded Phase 2 result](results/test/abc_temporal_main_test.json) covers 3
 | B | 0.712834 |
 | C | 0.735454 |
 
-C−B is +0.022621. April had also been scored in earlier pilots. Run summaries and figures are in `results/`. Data, embeddings, fitted models and per-post predictions are generated locally.
+C−B is +0.022621. April had also been scored in earlier pilots. Run summaries and figures are in `results/`. Raw datasets, embeddings, fitted models and per-post predictions are generated locally.
 
 ## EDA and tests
 

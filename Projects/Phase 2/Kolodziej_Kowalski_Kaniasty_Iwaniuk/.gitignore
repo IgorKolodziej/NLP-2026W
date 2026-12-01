@@ -13,7 +13,9 @@ cache/
 results/runs/
 results/validation/runs/
 results/test/runs/
-data/
+data/raw/
+data/processed/
+data/processed_v5/
 splits/
 *.parquet
 *.pkl
