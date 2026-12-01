@@ -1,8 +1,8 @@
-> Commands below refer to the checkpoint code at commit `9af3073`; the current repository no longer contains `scripts/run_poc.py`.
+> Commands below refer to the checkpoint code at commit `6ad2697`; the current repository no longer contains `scripts/run_poc.py`.
 
 # Ten-minute mid-term presentation
 
-Open [poc.html](poc.html) to present. Use [speaking_script.md](speaking_script.md) for the exact speech and cues. Edit [poc.qmd](poc.qmd) and [styles.css](styles.css) before rendering again. The full storyboard is in [PLAN.md](PLAN.md).
+Open [poc.html](poc.html) to present. Use [speaking_script.md](speaking_script.md) for the exact speech and cues. Edit [poc.qmd](poc.qmd) and [styles.css](styles.css) before rendering again.
 
 | Time | Presenter | Content | Slides |
 |---|---|---|---|
@@ -30,9 +30,9 @@ The HTML embeds reveal.js, CSS, the Inter font and the prevalence figure for off
 
 The [PoC summary](../results/poc/main/summary.json) reports April 2017 test macro-F₁ of **0.747911** for A, **0.711133** for B and **0.737411** for C. Paired C−B is **+0.026278** on 3,580 posts, of which 830 are clickbait. The result chart shows the four-decimal scores and reports the difference from the unrounded values. The [refit record](../results/poc/main/reproduction.json) documents matching predictions and metrics in a separate locked environment.
 
-The [exclusion ledger](../results/poc/main/exclusion_ledger.csv) records 54 empty teasers, 411 repeated teasers and 391 repeated normalized titles. The resulting 18,682-row pilot has 4,448 positive labels. Median lengths of 10 words for clickbait and 12 for the other class use whitespace word counts over all cleaned posts. Exact main-split ID, normalized-teaser and title overlap checks are zero. Near-duplicate and cross-corpus checks remain pending.
+The [data audit](../results/poc/main/data_audit.json) records 54 empty teasers, 411 repeated teasers and 391 repeated normalized titles. The resulting 18,682-row pilot has 4,448 positive labels. Median lengths of 10 words for clickbait and 12 for the other class use whitespace word counts over all cleaned posts. Exact main-split ID, normalized-teaser and title overlap checks are zero. Near-duplicate and cross-corpus checks remain pending.
 
-The [April examples](assets/selected_examples.csv) illustrate a correction and an introduced false positive. Across the April test, C corrects 162 errors made by B and introduces 80. Both examples activate the initial-pointer cue. The March cue demonstration uses Webis-17 post `837668396816728064` and illustrates two implemented rules. [Cue definitions](../docs/cues.md)
+The April examples shown in the slides illustrate a correction and an introduced false positive. Across the April test, C corrects 162 errors made by B and introduces 80. Both examples activate the initial-pointer cue. The March cue demonstration uses Webis-17 post `837668396816728064` and illustrates two implemented rules. [Cue definitions](../docs/cues.md)
 
 April was held out from fitting and regularization selection in this run. The team had previously seen April pilot scores. The current estimate covers one temporal window and the paired interval is pending.
 

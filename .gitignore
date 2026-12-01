@@ -7,11 +7,26 @@ __pycache__/
 .DS_Store
 ~$*
 
-data/raw/
 cache/
 
 # large local run artifacts (keep small committed summaries under results/ if needed)
 results/runs/
 results/validation/runs/
 results/test/runs/
-data/processed_v5/
+data/
+splits/
+*.parquet
+*.pkl
+*.npz
+*.npy
+results/audit/*.csv
+results/poc/main/exclusion_ledger.csv
+results/poc/main/artifacts/example_predictions.csv
+presentation/assets/example_predictions.csv
+presentation/assets/selected_examples.csv
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.log

@@ -21,7 +21,7 @@ Settings (paths, seed, MiniLM revision, LR family, regularization grid) are in `
 
 ## Data and audit
 
-Download the public Webis-Clickbait-17 labelled archive (not the restricted challenge test): [Zenodo record 5530410](https://zenodo.org/records/5530410), `clickbait17-train-170630.zip`, CC BY 4.0, about 937 MB. Webis-16 is [Zenodo record 3251557](https://zenodo.org/records/3251557), `corpus-webis-clickbait-16.zip`. Raw data and caches are gitignored.
+Download the public Webis-Clickbait-17 labelled archive (not the restricted challenge test): [Zenodo record 5530410](https://zenodo.org/records/5530410), `clickbait17-train-170630.zip`, CC BY 4.0, about 937 MB. Webis-16 is [Zenodo record 3251557](https://zenodo.org/records/3251557), `corpus-webis-clickbait-16.zip`. The commands below generate data, split manifests and run artifacts in local folders covered by .gitignore.
 
 ```bash
 mkdir -p data/raw
@@ -83,7 +83,7 @@ Tests cover cue rules, cache alignment, training-only transforms, the selection 
 
 ## Historical artifacts
 
-The presentation checkpoint (one-window pilot of A/B/C on the exact-filtered data) was merged in `9af3073`. Its code can be restored from that commit. Its outputs stay in `results/poc/`, `results/*.json` and `results/frozen/`, and the deck and script in `presentation/`. They keep their original definitions and are not reproduced by the current code.
+Saved summaries and figures for the earlier one-window pilots are in `results/poc/`, `results/*.json` and `results/frozen/`. The deck and speaking script are in `presentation/`. The presentation checkpoint code is available at `6ad2697`. To reproduce that pilot, use that revision and regenerate its data, splits and fitted models with its documented commands.
 
 ## Scope
 
