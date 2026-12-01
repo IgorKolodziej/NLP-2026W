@@ -45,7 +45,7 @@ def train_system_a_validation(
     model = Pipeline([("tfidf", vectorizer), ("classifier", classifier)])
     start = time.perf_counter()
     probabilities = model.predict_proba(val_posts["post_text"])[:, 1]
-    predictions = model.predict(val_posts["post_text"])
+    predictions = (probabilities > 0.5).astype(int)
     predict_seconds = time.perf_counter() - start
 
     summary = {

@@ -13,4 +13,5 @@ cache/
 # large local run artifacts (keep small committed summaries under results/ if needed)
 results/runs/
 results/validation/runs/
+results/test/runs/
 data/processed_v5/
