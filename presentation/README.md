@@ -1,4 +1,4 @@
-> Commands below refer to the checkpoint code at commit `6ad2697`; the current repository no longer contains `scripts/run_poc.py`.
+> Commands below refer to the checkpoint code at commit `c9050f0`; the current repository no longer contains `scripts/run_poc.py`.
 
 # Ten-minute mid-term presentation
 
@@ -32,7 +32,7 @@ The [PoC summary](../results/poc/main/summary.json) reports April 2017 test macr
 
 The [data audit](../results/poc/main/data_audit.json) records 54 empty teasers, 411 repeated teasers and 391 repeated normalized titles. The resulting 18,682-row pilot has 4,448 positive labels. Median lengths of 10 words for clickbait and 12 for the other class use whitespace word counts over all cleaned posts. Exact main-split ID, normalized-teaser and title overlap checks are zero. Near-duplicate and cross-corpus checks remain pending.
 
-The April examples shown in the slides illustrate a correction and an introduced false positive. Across the April test, C corrects 162 errors made by B and introduces 80. Both examples activate the initial-pointer cue. The March cue demonstration uses Webis-17 post `837668396816728064` and illustrates two implemented rules. [Cue definitions](../docs/cues.md)
+The April examples shown in the slides illustrate a correction and an introduced false positive. Across the April test, C corrects 162 errors made by B and introduces 80. Both examples activate the initial-pointer cue. The March cue demonstration uses Webis-17 post `837668396816728064` and illustrates two implemented rules. [Feature definitions in Appendix A](../docs/report/NLP_Proposal_v5.pdf)
 
 April was held out from fitting and regularization selection in this run. The team had previously seen April pilot scores. The current estimate covers one temporal window and the paired interval is pending.
 

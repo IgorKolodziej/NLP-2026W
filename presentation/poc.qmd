@@ -208,7 +208,7 @@ The twelve cues cover four families. They describe how a teaser withholds inform
 
 **Sources and evidence (unspoken)**
 
-Webis-17 post 837668396816728064, March validation, CC BY 4.0. The extractor also gives this teaser nonzero attention punctuation. The four families and complete definitions follow the proposal's Appendix A and `docs/cues.md`.
+Webis-17 post 837668396816728064, March validation, CC BY 4.0. The extractor also gives this teaser nonzero attention punctuation. The four families and complete definitions follow the proposal's Appendix A.
 :::
 
 ## What entered the PoC {#s7 data-timing="60"}
@@ -461,7 +461,7 @@ Phase 2 deadline 2 December 2026. A compact fine-tuned encoder such as DistilBER
 ```
 
 ::: notes
-Backup slide. See the proposal's Appendix A, `docs/cues.md` and `resources/linguistic_cues.json` for normalization, exact lexicons, denominators and implementation rules.
+Backup slide. See the proposal's Appendix A and `resources/linguistic_cues.json` for normalization, exact lexicons, denominators and implementation rules.
 :::
 
 ## Appendix · April metrics and compute {#b-metrics .backup data-timing="0"}
