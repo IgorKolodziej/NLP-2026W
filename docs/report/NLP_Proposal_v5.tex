@@ -25,16 +25,18 @@ Warsaw University of Technology\\Supervisor: Anna Wr{\'o}blewska\\
 \maketitle
 
 \begin{abstract}
-We test whether twelve linguistic cues improve binary clickbait detection in English social-media teasers when added to frozen MiniLM embeddings. In the Phase 2 proof of concept, we train on December 2016--February 2017, select models on March, and score the same 3,579 audited Webis-Clickbait-17 posts from April. At the fixed decision threshold, the cues raise \mF{} from 0.7128 to 0.7355 and average precision from 0.6526 to 0.6709. A lexical baseline reaches 0.7486 \mF{}. The paired comparison shows a cue gain in this window. April had been scored in an earlier pilot, and robustness across windows remains to be tested. The full study includes family ablations, matched article context models, a fine-tuned encoder, and Jeff-Qwen3.5 in zero-shot, few-shot, and adapter-tuned settings.
+We test whether twelve handcrafted features improve binary clickbait detection in English social-media teasers. The features quantify linguistic and stylistic cues and augment frozen embeddings from MiniLM, a compact distilled language model. In the Phase 2 proof of concept, we train on December 2016--February 2017, select models on March, and score the same 3,579 audited Webis-Clickbait-17 posts from April. At the fixed decision threshold, adding the features raises \mF{} from 0.7128 to 0.7355 and average precision from 0.6526 to 0.6709. A lexical baseline reaches 0.7486 \mF{}. The paired comparison shows a cue gain in this window. April had been scored in an earlier pilot, and robustness across windows remains to be tested. The full study includes family ablations, matched article context models, a fine-tuned encoder, and Jeff-Qwen3.5 in zero-shot, few-shot, and adapter-tuned settings.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-The task is to predict the released binary clickbait label (\texttt{truthClass}) from the English social-media teaser (\texttt{postText}). Cue-based and embedding-based approaches both perform well in some settings, but published studies differ in their inputs, label definitions, and evaluation splits. Our question is whether a fixed cue set improves prediction on later posts when the learned representation, classifier family, and training protocol are held constant.
+The task is to predict the released binary clickbait label (\texttt{truthClass}) from the English social-media teaser (\texttt{postText}). We use \emph{cue} for a linguistic or stylistic pattern that may signal clickbait, such as direct address. A \emph{handcrafted feature} is a numerical measure of such a pattern, such as the fraction of teaser tokens matching our list of second-person forms. Prior hybrid clickbait detectors similarly use handcrafted features to capture linguistic and stylistic cues \cite{michaluk2026,kuntur2026}.
+
+Models using handcrafted features and models using embeddings both perform well in some settings. Published studies differ in their inputs, label definitions, and evaluation splits. Our question is whether adding twelve handcrafted features improves prediction on later posts when the learned representation, classifier family, and training protocol are held constant.
 
 \paragraph{H1. Incremental cue value.}
-Adding twelve cues to frozen MiniLM vectors improves \mF{} on the designated April 2017 test. The primary estimate is the paired difference C minus B on the same posts. The initial proposal and the checkpoint pilot both reported April results. The audited proof of concept (PoC) uses December--February to fit B and C and March for selection. The history of April evaluation makes this a previously examined window.
+Adding twelve handcrafted teaser features to frozen MiniLM vectors improves \mF{} on the designated April 2017 test. The primary estimate is the paired difference C minus B on the same posts. The submitted Phase 1 proposal designated April as the test month. The checkpoint pilot scored April before the audited proof of concept (PoC), which fits B and C on December--February and selects models on March.
 
 \paragraph{H2. Consistency across time.}
 The estimated C-minus-B difference is positive in all three eligible chronological windows. Phase 3 will report the size and uncertainty of each difference and compare them with the grouped-random results.
@@ -43,7 +45,7 @@ The estimated C-minus-B difference is positive in all three eligible chronologic
 Which families contribute conditional gains, and how do their frequencies and error patterns vary by month? We analyze this question through leave-one-family-out comparisons and stratified errors.
 
 \paragraph{H4. Article-lead relations.}
-On identical complete-case rows, relation cues improve \mF{} beyond a context-aware model that already includes the twelve teaser cues. This is a secondary comparison.
+On identical complete-case rows, teaser--lead relation features improve \mF{} beyond a context-aware model that already includes the twelve handcrafted teaser features. This is a secondary comparison.
 
 Table~\ref{tab:sota} relates these questions to prior evidence. In Table~4 of \newcite{michaluk2026}, the embedding-only system uses 3,072 coordinates and the hybrid uses 1,000. Our B and C models use the same 384 coordinates. The contribution is the matched comparison under chronological evaluation, accompanied by an overlap audit and paired error analysis. Section~\ref{sec:results} reports the main chronological window (W3) result and Section~\ref{sec:work-plan} describes the remaining tests of the hypotheses.
 
@@ -84,7 +86,7 @@ Study & Method and input & Dataset and evaluation partition & Reported outcome &
 \newcite{wu2020} & Style-aware attention, title and body & Clickbait Challenge, 2,495 released development items used as test, mean rating $>0.5$ & $F_1$ 0.733 & Positive\\
 \newcite{andelic2025} & Fine-tuned BERTi{\'c}, headlines & Croatian CLIC (2,907), 80/10/10 train/validation/test, test & $F_1$ 0.776 & Unspecified\\
 \newcite{michaluk2026} & Gradient-boosted trees (XGBoost) with title embeddings with or without cues & Mixed sources, balanced 20,000 per class, stratified 80/10/10 train/validation/test, test & $F_1$ 0.864 embeddings, 0.909 hybrid & Unspecified\\
-\newcite{reimers2019sbert} & Sentence-BERT base, frozen embeddings and logistic regression & SentEval classification, held-out folds of ten-fold cross-validation & Mean accuracy 87.41\% & ---\\
+\newcite{reimers2019sbert} & Sentence-BERT base, frozen embeddings and logistic regression & SentEval (toolkit for evaluating sentence embeddings), classification on held-out folds of ten-fold cross-validation & Mean accuracy 87.41\% & ---\\
 \newcite{wang2020minilm} & Six-layer, 384-dimensional distilled encoder & Stanford Question Answering Dataset 2.0 and Stanford Sentiment Treebank (binary), development & $F_1$ 72.4\%, accuracy 91.0\%, respectively & Span token overlap\\
 \newcite{guo2017calibration} & Temperature scaling, tree-structured recurrent model & Stanford Sentiment Treebank (binary), held-out test & ECE 6.63\% before, 1.84\% after & ---\\
 \newcite{sogaard2021} & Split design in text classification & Multiple language-processing benchmarks & Random splits can inflate scores & ---\\
@@ -169,7 +171,7 @@ Figure~\ref{fig:pipeline} shows the primary comparison. All three models receive
 \begin{description}[leftmargin=2em,itemsep=1pt,topsep=2pt]
 \item[A] Word 1--2-gram and character 3--5-gram term frequency--inverse document frequency (TF--IDF). Both use sublinear term frequency and a minimum document frequency of two.
 \item[B] Frozen, unit-normalized 384-dimensional \texttt{all-MiniLM-L6-v2} vectors.
-\item[C] B's exact cached vectors concatenated with twelve scalar cues from Appendix~\ref{app:cues}. Standardize those twelve columns using the training mean and standard deviation. The embedding coordinates are identical to B.
+\item[C] B's exact cached vectors concatenated with twelve handcrafted scalar features from Appendix~\ref{app:cues}. Standardize those twelve features using training-set means and standard deviations. The embedding coordinates are identical to B.
 \end{description}
 
 \begin{figure}[t]
@@ -181,17 +183,17 @@ Figure~\ref{fig:pipeline} shows the primary comparison. All three models receive
 \node[block,below=of d] (p) {Identical \texttt{postText}; train-only fitting and cached embeddings};
 \node[narrow,below=6mm of p,xshift=-2.27cm] (a) {A: TF--IDF\\+ LR};
 \node[narrow,below=6mm of p] (b) {B: MiniLM\\+ LR};
-\node[narrow,below=6mm of p,xshift=2.27cm] (c) {C: same MiniLM\\+ 12 cues + LR};
+\node[narrow,below=6mm of p,xshift=2.27cm] (c) {C: same MiniLM\\+ 12 handcrafted\\features + LR};
 \node[block,below=7mm of b] (e) {Paired held-out scores, data shift, ablations, errors and cost};
 \draw[->] (d)--(p);
 \draw[->] (p.south)--++(0,-1.5mm)-|(a.north);
 \draw[->] (p.south)--(b.north);
 \draw[->] (p.south)--++(0,-1.5mm)-|(c.north);
-\draw[->] (a.south)|-(e.west);
+\draw[->] (a.south)--(a.south |- e.north);
 \draw[->] (b.south)--(e.north);
-\draw[->] (c.south)|-(e.east);
+\draw[->] (c.south)--(c.south |- e.north);
 \end{tikzpicture}
-\caption{Primary teaser-only models. A, B and C use identical partitions and training-only fitting. C adds twelve cues to B's frozen MiniLM vectors. LR is logistic regression.}
+\caption{Primary teaser-only models. A, B and C use identical partitions and training-only fitting. C adds twelve handcrafted features to B's frozen MiniLM vectors. TF--IDF is term frequency--inverse document frequency, and LR is logistic regression.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -209,7 +211,7 @@ Phase 3 requires the Jeff-Qwen3.5 comparison (\url{https://github.com/firelex/je
 All three variants use the same class descriptions and option order. Use Jeff's native decision scores for the two answer codes and assign the higher-scoring class. Before test scoring, record the base model and runtime revisions, prompts, demonstration count, seed and identifiers, adapter settings, tie and failure handling, and the mapping from answer scores to class probabilities. Report test \mF{}, per-class metrics, and measured compute for each variant.
 
 \subsection{Matched article-lead comparison}
-Intersect each partition with the rows that have a usable teaser, article title, and lead. Define the lead as the first 96 whitespace-delimited words from the ordered nonempty article paragraphs, a fixed budget for opening context. Appendix~\ref{app:context} specifies the common clipping rule. All four systems receive those same retained text fields. $A_{\mathrm{ctx}}$ uses TF--IDF, $B_{\mathrm{ctx}}$ uses frozen MiniLM, $C_{\mathrm{ctx}}$ adds twelve teaser cues, and $D_{\mathrm{ctx}}$ adds three relations between teaser and lead. Compare $C_{\mathrm{ctx}}-B_{\mathrm{ctx}}$ for teaser cues and $D_{\mathrm{ctx}}-C_{\mathrm{ctx}}$ for relation cues. Fit and tune teaser-only controls on the same complete-case training and validation rows and score them on the same test rows. Report coverage and class balance by partition.
+Intersect each partition with the rows that have a usable teaser, article title, and lead. Define the lead as the first 96 whitespace-delimited words from the ordered nonempty article paragraphs, a fixed budget for opening context. Appendix~\ref{app:context} specifies the common clipping rule. All four systems receive those same retained text fields. $A_{\mathrm{ctx}}$ uses TF--IDF, $B_{\mathrm{ctx}}$ uses frozen MiniLM, $C_{\mathrm{ctx}}$ adds twelve handcrafted teaser features, and $D_{\mathrm{ctx}}$ adds three teaser--lead relation features. Compare $C_{\mathrm{ctx}}-B_{\mathrm{ctx}}$ for the teaser features and $D_{\mathrm{ctx}}-C_{\mathrm{ctx}}$ for the relation features. Fit and tune teaser-only controls on the same complete-case training and validation rows and score them on the same test rows. Report coverage and class balance by partition.
 
 The Phase 2 audit finds nonempty titles and bodies for all 18,679 temporal-eligible posts. Of these, 490 bodies have fewer than 50 words. Phase 3 will report coverage after field serialization and clipping for the matched comparison.
 
@@ -262,9 +264,9 @@ Report positive-class precision, recall, and $F_1$, predicted-positive rates, co
 
 Compare monthly label prevalence, whitespace-token length, word frequencies over a fixed December vocabulary, and cue frequencies. Changes in text can occur with stable prevalence. Expanding training windows differ in both size and composition. The comparisons describe performance under a chronological protocol with both factors present. For an optional recency diagnostic, sample December and February with seed 42, taking as many rows from each class in each month as the smaller of the two class counts permits. Use the same March validation and April test for both.
 
-Retrain and tune C after removing each family of three cues. Interpret the change relative to full C as conditional on the remaining features. The phrase \emph{turned out} occurs in two families, for example. If resources permit, add one family at a time to B on W3 as a complementary analysis. The strength of A at the checkpoint motivates an optional main-window comparison of A against A with the same train-standardized cues to test their value with lexical inputs.
+Retrain and tune C after removing the three features in one cue family at a time. Interpret the change relative to full C as conditional on the remaining features. The phrase \emph{turned out} occurs in two families, for example. If resources permit, add the features of one family at a time to B on W3 as a complementary analysis. The strength of A at the checkpoint motivates an optional main-window comparison of A against A with the same train-standardized handcrafted features to test their value with lexical inputs.
 
-Report counts and error rates for posts with a 3--2 annotation split and for posts with 4--1 or 5--0 agreement after binarization. Categorize at least 20 misclassified posts, sampling B errors corrected by C, errors introduced by C, and shared errors. Summarize each category's size and implications. Cue coefficient signs across the regularization grid describe fitted models conditional on the other features.
+Report counts and error rates for posts with a 3--2 annotation split and for posts with 4--1 or 5--0 agreement after binarization. Categorize at least 20 misclassified posts, sampling B errors corrected by C, errors introduced by C, and shared errors. Summarize each category's size and implications. The signs of the handcrafted feature coefficients across the regularization grid describe fitted models conditional on the other inputs.
 
 \section{Phase 2 results}
 \label{sec:results}
@@ -315,9 +317,9 @@ As a sensitivity check, we selected one threshold per frozen system on March \mF
 \label{fig:operating}
 \end{figure*}
 
-A separate check standardized each embedding coordinate in both B and C using training statistics. C retained its train-standardized cue block. We added $0.001$ to the regularization grid for both systems, and March selected it for both. At 0.5, April \mF{} is 0.7260 for B and 0.7394 for C, a gain of 1.33 points. Their AP scores are 0.6640 and 0.6834. The gain persists when the two blocks use the same per-coordinate scaling rule. The change in its magnitude shows sensitivity to the regularization geometry.
+A separate check standardized each embedding coordinate in both B and C using training statistics. C retained its train-standardized handcrafted features. We added $0.001$ to the regularization grid for both systems, and March selected it for both. At 0.5, April \mF{} is 0.7260 for B and 0.7394 for C, a gain of 1.33 points. Their AP scores are 0.6640 and 0.6834. The gain persists when the two blocks use the same per-coordinate scaling rule. The change in its magnitude shows sensitivity to the regularization geometry.
 
-Across the primary regularization grid, eleven of the twelve cue coefficients retain their sign. The small coefficient for epistemic-distance density changes sign. A sign describes association conditional on the other inputs. Family ablations will test how predictive performance changes after removing features and retraining.
+Across the primary regularization grid, the coefficients of eleven of the twelve handcrafted features retain their sign. The small coefficient for epistemic-distance density changes sign. A sign describes association conditional on the other inputs. Family ablations will test how predictive performance changes after removing features and retraining.
 
 \subsection{Paired error analysis}
 \label{sec:errors}
@@ -404,7 +406,7 @@ On the shared April test, C improves on B by 2.26 points of \mF{} with the same 
 
 Webis-17 (\url{https://doi.org/10.5281/zenodo.5530410}), Webis-16 (\url{https://doi.org/10.5281/zenodo.3251557}), and the optional YouTube release are distributed under Creative Commons Attribution 4.0. The posts may contain names, handles, or links, and the labels reflect annotators' judgments of perceived clickbait. We retain corpus attribution, use the released fields for the research task, and distribute split assignments by identifier and opaque group key, with input checksums. The released manifests contain no post text. Table~\ref{tab:errorcases} uses paraphrases without handles or links. Raw text remains available from the corpus releases.
 
-Table~\ref{tab:completed} records the completed Phase 2 tasks and workload in hours for each team member, consistent with the repository history. Table~\ref{tab:roles} gives the planned semester workstream ownership.
+Table~\ref{tab:completed} records the completed Phase 2 tasks and workload in hours for each team member. Table~\ref{tab:roles} gives the planned semester workstream ownership.
 
 \textbf{Declaration of LLM use.} Artificial intelligence (AI) assistants were used during Phase 1 and Phase 2 for bounded support tasks: ChatGPT (\texttt{GPT 6.1}, OpenAI) and Perplexity (\texttt{Sonar Pro}) assisted with literature discovery, initial synthesis of prior work, bibliographic verification, and prose copyediting; Cursor IDE coding assistants supported boilerplate scaffolding, unit-test drafting, LaTeX formatting, and plotting utilities. All experimental protocols, data and overlap audits, model runs, and reported metrics were executed locally and verified by the authors against the source code and saved artifacts. Representative prompt records are archived internally by the team for course review.
 
@@ -417,10 +419,10 @@ Team member & Completed Phase 2 work & Hours\\
 Igor Ko{\l}odziej & Revised the v5 research protocol and cue specification, verified MiniLM cache provenance and runtime, ran audited B/C model selection, and drafted the Phase 2 report. & 24\\
 Hubert Kowalski & Processed supervisor feedback, implemented the v5 overlap audit and grouped-random split manifests, refactored the shared validation trainer, ran audited System A validation, and documented reproduction. & 22\\
 Adam Kaniasty & Acquired Webis-17 and Webis-16 archives, delivered the mid-term proof of concept and presentation, verified raw checksums and audit reproducibility, inspected boundary and cross-corpus exclusions, and packaged the submission. & 24\\
-Mateusz Iwaniuk & Verified MiniLM cache coverage, implemented frozen Phase 2 test scoring and reload checks, executed the audited EDA notebook and Webis-16 comparison, recorded W3 diagnostics and figures, and compiled the Phase 2 rebuttal and Q\&A responses. & 22\\
+Mateusz Iwaniuk & Verified MiniLM cache coverage, implemented frozen Phase 2 test scoring and reload checks, executed the audited EDA notebook and Webis-16 comparison, recorded W3 diagnostics and figures, and compiled the Phase 2 rebuttal and responses for the question-and-answer session. & 22\\
 \bottomrule
 \end{tabularx}
-\caption{Completed Phase 2 contributions and workload in hours (4 November--2 December 2026), consistent with repository history.}
+\caption{Completed Phase 2 contributions and workload in hours (4 November--2 December 2026).}
 \label{tab:completed}
 \end{table*}
 
@@ -429,10 +431,10 @@ Mateusz Iwaniuk & Verified MiniLM cache coverage, implemented frozen Phase 2 tes
 
 \appendix
 
-\section{Twelve linguistic cues}
+\section{Linguistic cues and their feature definitions}
 \label{app:cues}
 
-The cue definitions are recorded in \path{resources/linguistic_cues.json} (frozen 17 November 2026; integrity checksums are tracked alongside run outputs). The cues were fixed for the audited Phase 2 fit. Both the original proposal and the checkpoint pilot used April data, and we cannot establish that the exact token lists were chosen before any examination of March or April. The reported contribution is a controlled comparison with the frozen cues on an already examined window.
+The feature definitions are recorded in \path{resources/linguistic_cues.json} (frozen 17 November 2026; integrity checksums are tracked alongside run outputs). The twelve features were fixed for the audited Phase 2 fit. The preliminary Phase 1 audit covered December through April, and the checkpoint pilot scored April. We cannot establish that the exact token lists were chosen before any examination of March or April. The reported contribution is a controlled comparison using the fixed features on an already examined window.
 
 Apply Unicode Normalization Form KC (NFKC), normalize apostrophes and collapse whitespace. Lowercased tokens are contiguous ASCII letters with optional internal apostrophes or contiguous digits. Define $n$ as the token count and $m$ as the character count after normalization, each with a minimum of 1. The function $r(S)$ counts tokens in $S$ and divides by $n$. Use whole-token matching and no stemming. Empty inputs yield twelve zeros.
 
@@ -472,10 +474,10 @@ Serialize the teaser, title, and lead in that order with the field labels \textt
 \begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
 \item \textbf{Lexical overlap.} Let $T$ and $L$ be sets of teaser and lead word types respectively, using the letter tokens defined in Appendix~\ref{app:cues} and the fixed English stop-word list from scikit-learn. Compute $|T \cap L|/\max(1,|T|)$.
 \item \textbf{Missing teaser entities.} Extract person, organization, geopolitical, location, and product entities using a pinned English spaCy model. Compare case-insensitively after normalizing whitespace. For teaser and lead entity sets $E_T$ and $E_L$, compute $|E_T\setminus E_L|/\max(1,|E_T|)$.
-\item \textbf{Semantic similarity.} Encode the retained teaser and lead separately using the same frozen, unit-normalized MiniLM encoder. If the cosine similarity is $s$, the relation cue is $(1+s)/2$.
+\item \textbf{Semantic similarity.} Encode the retained teaser and lead separately using the same frozen, unit-normalized MiniLM encoder. If the cosine similarity is $s$, the feature value is $(1+s)/2$.
 \end{enumerate}
 
-The first two measures yield zero for an empty teaser word or entity set. Standardize the three relation cues with training statistics.
+The first two measures yield zero for an empty teaser word or entity set. Standardize the three teaser--lead relation features using training statistics.
 
 \section{Encoder settings}
 \label{app:settings}
@@ -493,14 +495,18 @@ Use the tokenizer from that revision and record the training precision, hardware
 \section{Reproducibility and repository artifacts}
 \label{app:repro}
 
-Exact setup and execution instructions are maintained in \path{README.md} using Python 3.11 or later, pinned dependencies in \path{pyproject.toml} and \path{uv.lock}, and experiment settings in \path{configs/experiment.yaml}. After downloading the two public corpora listed in Section~\ref{sec:data-statement}, the workflow proceeds in four stages: (1) \path{scripts/build_audit.py} applies the frozen overlap policy (\path{configs/overlap_policy_v5.json}) to regenerate the cleaned table, exclusion ledgers, Webis-16 screening summary, and the six split manifests tracked in \path{data/splits_v5/}; (2) \path{notebooks/eda.ipynb} regenerates the descriptive statistics and EDA figures in \path{results/eda/}; (3) \path{scripts/cache_embeddings.py} builds and validates the pinned MiniLM cache from Appendix~\ref{app:settings}; and (4) \path{scripts/train_validation.py} and \path{scripts/evaluate_test.py} fit A, B, and C on December--February with March model selection, score the frozen models on the 3,579 April W3 posts, and verify exact reload agreement.
+The setup and execution commands are in \path{README.md}. The reported runs used Python 3.12.10, with dependencies pinned in \path{uv.lock} and settings in \path{configs/experiment.yaml}. After downloading the Webis-17 and Webis-16 archives from Section~\ref{sec:data-statement}, run \path{scripts/build_audit.py}. It applies the frozen policy in \path{configs/overlap_policy_v5.json} and regenerates the cleaned data, exclusion ledgers, Webis-16 screening summary, and six split manifests in \path{data/splits_v5/}.
+
+The README gives a two-command System A run after the audit. It fits on December 2016--February 2017 and selects regularization on March. Compare the output in \path{results/test/a_temporal_main_test.json} with the reference \mF{} of 0.7486 on the 3,579 April 2017 W3 test posts at the fixed 0.5 threshold (Table~\ref{tab:main-results}).
+
+For the full comparison, \path{scripts/cache_embeddings.py} builds and validates the pinned MiniLM cache from Appendix~\ref{app:settings}. The validation and test scripts fit A, B, and C and score the frozen models on the shared April test rows. The scorer's verification mode reloads the models and compares predictions with those saved by the same run. The EDA notebook (\path{notebooks/eda.ipynb}) uses the Jupyter runner documented in the README and regenerates the statistics and figures in \path{results/eda/}.
 
 All reported numbers map directly to tracked result summaries: audit counts and integrity checksums in \path{results/audit/audit_summary.json} and \path{results/audit/output_hashes.json}, validation runs in \path{results/validation/}, encoder measurements in \path{results/embedding_cache.json}, and W3 test metrics, sensitivity checks, and figures in \path{results/test/abc_temporal_main_test.json} and \path{results/test/figures/}. The Phase 2 course MR packages this updated report and rebuttal together with the executed EDA notebook, source code, unit tests, split manifests, and revised presentation.
 
 \section{Error sample and coding}
 \label{app:errorcases}
 
-We verified that the paired prediction file \path{results/test/abc_temporal_main_test_predictions.parquet} matches the integrity checksum recorded in the run summary and contains the ordered W3 test IDs. For each April post, binarize the five judgments as in Section~\ref{sec:data}. A 3--2 majority defines the borderline stratum. A 4--1 or 5--0 majority defines the higher-agreement stratum. Sort post IDs inside each error-direction and agreement stratum. Sample without replacement with NumPy's \texttt{default\_rng(42)}, drawing four rows per agreement stratum for B errors corrected by C and three per stratum for each of the other directions. Process corrected, introduced, and shared errors in that order, drawing the borderline rows first in each case.
+We verified that the paired prediction file \path{results/test/runs/abc_temporal_main_test_predictions.parquet} matches the integrity checksum recorded in the run summary and contains the ordered W3 test IDs. For each April post, binarize the five judgments as in Section~\ref{sec:data}. A 3--2 majority defines the borderline stratum. A 4--1 or 5--0 majority defines the higher-agreement stratum. Sort post IDs inside each error-direction and agreement stratum. Sample without replacement with NumPy's \texttt{default\_rng(42)}, drawing four rows per agreement stratum for B errors corrected by C and three per stratum for each of the other directions. Process corrected, introduced, and shared errors in that order, drawing the borderline rows first in each case.
 
 Each teaser has one category for its most salient wording. The sample includes five direct reports, five vivid incidents, three promotional framings, two items with withheld details, two direct questions, two lists or roundups, and one explicit reveal frame. The stratified counts describe the sample. Table~\ref{tab:errorcases} preserves the released IDs for lookup.
 
@@ -548,7 +554,7 @@ Post ID & Votes $+$ & Label & B/C & Category & Paraphrase\\
 \subsection{Supervisor's written review}
 
 \begin{enumerate}[leftmargin=*,itemsep=4pt]
-\reviewreply{Either find the split in the paper (Yu et al., EMNLP 2024, Section 4) or drop the number.}{Fixed}{We removed the unverified comparison and state the evaluation partition alongside the retained quantitative results. See Table~\ref{tab:sota}.}
+\reviewreply{Either find the split in the paper (Yu et al., EMNLP 2024, Section 4) or drop the number.}{Fixed}{Section~3.1 of \newcite{yu2024} identifies the test partition. We omitted the score because the exact partition construction and class averaging for $F_1$ remained unclear. Table~\ref{tab:sota} names the evaluation partitions for the retained scores.}
 \reviewreply{Table 1 gives split ratios but not the partition the number comes from in several rows.}{Fixed}{Table~\ref{tab:sota} distinguishes test, development and held-out folds. For Michaluk et al., it gives the balanced title-only test setting and distinguishes the two systems from Table~4 of that study.}
 \reviewreply{Cite Zhou (2017) for the system, and the overview only for the benchmark.}{Fixed}{The original system paper supplies the winner's scores. The challenge overview describes the benchmark and its target. See Section~\ref{sec:related} and Table~\ref{tab:sota}.}
 \reviewreply{Add a column for the averaging type.}{Fixed}{Table~\ref{tab:sota} identifies positive-class, macro or weighted averaging where the authors specify it and marks unresolved cases. The caption defines the metric abbreviations.}
@@ -564,7 +570,7 @@ Post ID & Votes $+$ & Label & B/C & Category & Paraphrase\\
 \reviewreply{Add an audit of cross-source duplicates between Webis-16 and Webis-17 before any comparison, and document why publisher identity cannot be preserved.}{Fixed}{Sections~\ref{sec:data}, \ref{sec:eda}, and~\ref{sec:leakage} document available dates, absent reliable Webis-17 publisher identifiers, and the four Webis-16 exclusions against the exact-cleaned Webis-17 pool. The report uses out-of-time comparisons. Per-publisher $F_1$ is infeasible on the primary release.}
 \reviewreply{Report calibration and prevalence-dependent metrics as well as macro-F1.}{Fixed for the PoC. Deferred for reliability plots}{Tables~\ref{tab:main-results} and~\ref{tab:confusion} show Brier scores, AP, positive-class measures, and observed and predicted prevalence. Section~\ref{sec:measures} specifies reliability diagrams and validation-only recalibration for the full evaluation.}
 \reviewreply{Define all abbreviations at first use. Add DOIs to the references and restore the template credit line.}{Fixed}{We define the core model, metric, and delivery abbreviations where used, give publication identifiers where available, and restore the attribution below the author line. See Sections~\ref{sec:models} and~\ref{sec:measures} and Table~\ref{tab:sota}.}
-\reviewreply{Make Table 4 specific: concrete tasks per person instead of duplicated generic entries.}{Fixed}{Table~\ref{tab:completed} replaces generic entries with concrete Phase 2 outputs and workload in hours for each team member, consistent with the repository history.}
+\reviewreply{Make Table 4 specific: concrete tasks per person instead of duplicated generic entries.}{Fixed}{Table~\ref{tab:completed} gives each team member's Phase 2 outputs and hours.}
 \reviewreply{Add model versions and keep the prompts, as the topic card requires.}{Fixed}{Section~\ref{sec:data-statement} expands the LLM-use declaration to name the specific tools and model versions used across Phases 1--2, define the bounded scope of assistance, confirm local author verification, and record internal retention of prompts.}
 \reviewreply{Add the Webis-16 licence and source once verified, and state whether the released split manifests contain tweet IDs only or text.}{Fixed}{Sections~\ref{sec:data} and~\ref{sec:data-statement} give the public licence and source and describe the identifier-based manifests. Error examples are paraphrased.}
 \reviewreply{Which publisher/date and near-duplicate checks prevent a spurious temporal-shift effect?}{Fixed for available fields}{We use UTC dates and exact and near-overlap controls across every partition boundary. Section~\ref{sec:leakage} gives the retrieval, corroboration rules, remaining uncertain matches, and conservative exclusions. Section~\ref{sec:limitations} bounds the conclusion given unobserved publishers and incomplete near-match recall.}
@@ -594,8 +600,37 @@ The questions quote the checkpoint pilot unless otherwise specified. The answers
 \reviewreply{Although TF-IDF scores highest overall, are there particular types of teaser that your hybrid model handles better? What would those examples tell you about the value of the added linguistic cues?}{Fixed for the sample}{At 0.5, A leads in \mF{} through higher positive precision, whereas C achieves higher positive recall (0.7386 vs.\ 0.6072) and higher AP (0.6709 vs.\ 0.6509), and slightly edges A under March-selected thresholds (Table~\ref{tab:main-results}, Section~\ref{sec:sensitivity}). In the twenty-case paired B--C error sample (Table~\ref{tab:errorcases}), C restores several direct news reports misclassified by B, while introducing false positives on direct questions and missing some promotional positives. Phase 3 family refits and A-vs-C error breakdowns will test cue-level contributions directly (Section~\ref{sec:measures}).}
 \reviewreply{Since Webis-17 provides more granular annotator agreement data alongside the binary labels, have you analyzed - or do you plan to check in your error analysis - whether the 12 cues mainly help on borderline, low-agreement posts, or if they mostly catch obvious, formulaic clickbait?}{Fixed}{On W3, B to C lowers the error rate from 41.5\% to 39.4\% on 3--2 votes and from 16.1\% to 14.1\% on 4--1 or 5--0 votes. The net improvements are similar here. Agreement measures consistency of the votes, so it only approximates how obvious a teaser is (Section~\ref{sec:errors}).}
 \reviewreply{Did you look at the learned weights of the 12 cues in system C, and do their signs stay the same when you change the regularization strength? If a cue's weight flips, can we still say it helps?}{Fixed}{Eleven of twelve signs remain stable across the regularization grid; only the small epistemic-distance coefficient flips (Section~\ref{sec:sensitivity}, with the full path saved in \path{results/test/figures/phase2_feature_regularization_path.png}). A weight sign reflects conditional association given the other features, so Phase 3 leave-one-family-out ablations will test predictive contribution directly (Section~\ref{sec:measures}).}
-\reviewreply{At 3:44 System C adds 12 cue features to 384 embedding dimensions in one logistic regression. Do you scale the cues so they aren't drowned out by shared regularization?}{Fixed}{C standardizes its twelve cue columns with training statistics. The primary embedding coordinates remain unit-normalized and identical to B. Standardizing the embedding coordinates in both systems as well leaves a 1.33-point C-minus-B April gain (Sections~\ref{sec:models} and~\ref{sec:sensitivity}).}
+\reviewreply{At 3:44 System C adds 12 cue features to 384 embedding dimensions in one logistic regression. Do you scale the cues so they aren't drowned out by shared regularization?}{Fixed}{C standardizes its twelve handcrafted features using training statistics. The primary embedding coordinates remain unit-normalized and identical to B. Standardizing the embedding coordinates in both systems as well leaves a 1.33-point C-minus-B April gain (Sections~\ref{sec:models} and~\ref{sec:sensitivity}).}
 \reviewreply{You said TF-IDF had the highest macro F1 in April, higher than both MiniLM systems. Why do you add the cues to MiniLM and not to TF-IDF, which is the stronger baseline?}{Fixed in the rationale}{The primary question is what the cues add to the frozen embedding representation. Holding the embedding coordinates fixed isolates that feature addition. A remains a separate lexical benchmark, with A plus cues listed as a supplementary comparison (Sections~\ref{sec:intro}, \ref{sec:models}, and~\ref{sec:measures}).}
 \end{enumerate}
+
+\clearpage
+\section{Additional Rebuttal and Grade Review Requests}
+\label{app:grade-review}
+
+Proposal references use the original numbering in the submitted Phase~1 document.
+
+\subsection{Grade review request}
+
+\paragraph{1.3. Solution concept and plan (1/2).}
+The review says that the methodology ``seems to rely on previous experiments with possibly slightly different models.'' The published criterion calls for a pipeline figure, metrics selected in advance, two or three concrete deliverables, and a weekly plan with named owners. In the submitted proposal, Figure~1 gives the shared pipeline, Section~4 sets \mF{} as the primary metric and specifies the paired C-minus-B comparison, and Section~5 describes three deliverables. Tables~2 and~3 identify workstream owners and give dated completion targets. Several joint milestones name the team collectively, making individual accountability less clear for those rows.
+
+Sections~1, 3, and~4 define the research contribution. Systems B and C use the same teasers, the same cached 384-dimensional embeddings, the same classifier family and validation budget, and identical held-out posts. C adds the cue block to those inputs. In Table~4 of \newcite{michaluk2026}, the embedding-only model uses 3,072 coordinates and the hybrid uses 1,000. Our submitted Table~1 already flags that width change. Holding the representation fixed lets us test whether the cues add predictive value on later posts. The proposal also specifies what would count against the hypothesis. Gains that disappear after duplicate-aware splitting or occur only under random splits would weaken the case for out-of-time cue value.
+
+We accept that the exact cue rules, the grouping key for random splits, and the minimum test-month size needed further specification. We ask that criterion~1.3 be reconsidered for full credit (2/2) based on the submitted experimental design and work plan. If half credit is retained, we would appreciate clarification of which published requirement was judged incomplete.
+
+\subsection{Additional Phase 1 rebuttal}
+
+\paragraph{1.1. Split design and evaluation partitions.}
+The review says that several rows give split ratios without identifying the scored partition. Our Table~1 specifies random 2:1 and 3:1 designs for Potthast et al. and Wei and Wan, respectively. Both papers report test scores, in Section~5 of \newcite{potthast2016} and Section~6 of \newcite{wei2017}. Section~3.1 and Table~1 of \newcite{yu2024} establish that 0.9352 is the mean test $F_1$ over 20 runs on Clickbait17. The exact partition construction and class averaging remain unclear, and our original row omitted the test designation. Naming both the split design and the scored partition makes clear which claims a reader can compare.
+
+\paragraph{1.1. Challenge result and system attribution.}
+The review identifies Zhou's Zingel system as the method reported in Table~1. The overview in the submitted bibliography publishes both scores on the official Clickbait Challenge test and credits Zhou in its leaderboard (Table~3 of \newcite{potthast2018challenge}). A reader could therefore verify the scores. The row should also have named Zingel and credited its method to \newcite{zhou2017} directly.
+
+\paragraph{1.2. Dataset scope and readiness.}
+The review identifies the missing \textsc{Restricted} label for the official test and the missing licence and access route for Webis-16. The submitted Section~2 names the public Webis-17 archive. Section~1 defines the target as the released \texttt{truthClass}, and Section~4 specifies an April holdout within that archive. The official challenge test appears in Table~1 as a prior-work benchmark. The Webis-16 entry gives the size, positive count, majority-vote label, acquisition deadline, and owner. Direct access and licence details would let a reader verify reuse, and specifying how the five Webis-17 judgments map to \texttt{truthClass} would make the label definition complete.
+
+\paragraph{1.4. Abbreviations and references.}
+The review points out that several abbreviations are unexplained and asks for digital object identifiers (DOIs). The submitted Table~1 caption defines CV and \emph{dev}, and Figure~1 defines LR. We agree that terms such as TF--IDF and ECE needed definitions where readers first encounter them. The review also confirms that the bibliography met the published-version and preprint-share requirements. Defining terms in prose and in standalone captions improves readability in both places.
 
 \end{document}
